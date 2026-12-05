@@ -14,6 +14,13 @@ benchmark input data and QGEN supplies query parameters and templates. The
 course study does not claim official TPC-H compliance. Refresh functions, energy
 measurements, and new normalization algorithms are outside the project scope.
 
+The approved development pilot is **SF 0.01**, subject to generator support
+and verified in M1. **SF 1** is for intermediate integration and
+qualification-answer validation, and **SF 10** is for formal experiments.
+SF 100 and larger scales are outside the current scope. The
+[M1 checkpoint](docs/milestones/M1_toolkit_and_pilot.md) describes the
+scale-aware tooling and the verification still needed at SF 10.
+
 ## Native Windows setup
 
 Use PowerShell, Git, VS Code, Python, and a local MySQL Server. MySQL Workbench

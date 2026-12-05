@@ -180,11 +180,13 @@ Record:
 
 Use a small pilot dataset before attempting larger experimental datasets.
 
-The proposed development scale factor is 0.01.
+The approved development pilot is SF 0.01, conditional on generator support.
+M1 verified this scale with the native Windows build.
 
-The proposed main experimental scale factor is 1.
-
-These scale factors must be finalized in the relevant milestone. Verify that the selected DBGEN build supports the proposed pilot scale factor before relying on it.
+Use SF 1 for intermediate integration and qualification-answer validation.
+Use SF 10 for the formal experiments. SF 100 and larger scales are outside
+the current scope. Generating or loading a dataset requires authorization
+for the relevant milestone.
 
 Do not mix results from different scale factors without explicitly labeling the distinction.
 
