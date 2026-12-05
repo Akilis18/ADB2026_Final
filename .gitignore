@@ -1,0 +1,53 @@
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+venv/
+*.pyo
+
+# Generated DBGEN output and binaries outside the toolkit directory
+*.tbl
+*.tbl.*
+*.u[0-9]*
+dbgen
+qgen
+
+# Generated datasets
+data/*
+!data/.gitkeep
+
+# Third-party toolkit (pending license review)
+vendor/*
+!vendor/.gitkeep
+
+# Reference documents
+references/*.pdf
+
+# Compiled files
+*.exe
+*.o
+*.obj
+*.dll
+*.pdb
+*.ilk
+/build/
+/dist/
+*.tmp
+
+# Raw experimental logs
+results/raw/
+*.log
+
+# Compressed archives
+*.zip
+*.gz
+
+# Windows files
+Thumbs.db
+Desktop.ini
