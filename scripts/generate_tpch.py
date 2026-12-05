@@ -9,6 +9,7 @@ import re
 import shutil
 import subprocess
 import sys
+from time import perf_counter
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,7 +40,9 @@ def new_directory(path):
     path.mkdir(parents=True, exist_ok=True)
 
 
-def generate(scale, repeat):
+def generate(scale, repeat, qualification=False):
+    if qualification and (scale != "1" or repeat):
+        raise ValueError("Qualification mode requires a primary SF 1 run.")
     data, queries = output_paths(scale, repeat)
     distribution = SOURCE / "dists.dss"
     dbgen = SOURCE / "dbgen.exe"
@@ -60,6 +63,7 @@ def generate(scale, repeat):
     invocations = []
 
     def run(args, cwd, output, expected_exit=0):
+        start = perf_counter()
         result = subprocess.run(args, cwd=cwd, env=env, capture_output=True, check=False)
         output.write_bytes(result.stdout)
         stderr = output.with_suffix(".stderr.log")
@@ -70,6 +74,7 @@ def generate(scale, repeat):
             "stdout": str(output),
             "stderr": str(stderr),
             "exit_code": result.returncode,
+            "wall_seconds": perf_counter() - start,
         })
         if result.returncode != expected_exit:
             raise ValueError(f"{args[0].name} exited {result.returncode}. See {stderr}.")
@@ -78,14 +83,16 @@ def generate(scale, repeat):
         run([dbgen, "-h"], data, data / "dbgen-help.log", expected_exit=1)
         run([qgen, "-h"], queries, queries / "qgen-help.log")
         run([dbgen, "-b", str(distribution), "-s", scale], data, data / "dbgen.log")
+        parameters = ["-d"] if qualification else ["-r", str(SEED)]
         for query in QUERY_IDS:
-            run([qgen, "-b", str(distribution), "-s", scale, "-r", str(SEED),
+            run([qgen, "-b", str(distribution), "-s", scale, *parameters,
                  "-l", f"q{query:02}.parameters.tsv", str(query)],
                 queries, queries / f"q{query:02}.sql")
     finally:
         (queries / "generation.json").write_text(json.dumps({
             "scale_factor": scale,
-            "qgen_seed": SEED,
+            "qgen_seed": None if qualification else SEED,
+            "parameter_mode": "qualification" if qualification else "seeded",
             "environment_overrides": {"DSS_PATH": str(data), "DSS_QUERY": env["DSS_QUERY"], "LC_ALL": "C"},
             "invocations": invocations,
         }, indent=2) + "\n", encoding="utf-8")
@@ -95,9 +102,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scale-factor", required=True, type=scale_factor)
     parser.add_argument("--repeat", action="store_true", help="Generate into separate reproducibility directories.")
+    parser.add_argument("--qualification", action="store_true", help="Use default QGEN parameters for SF 1.")
     args = parser.parse_args()
     try:
-        generate(args.scale_factor, args.repeat)
+        generate(args.scale_factor, args.repeat, args.qualification)
     except (OSError, ValueError) as error:
         print(f"[FAIL] {error}", file=sys.stderr)
         return 1

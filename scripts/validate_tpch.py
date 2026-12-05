@@ -139,7 +139,7 @@ def validate_tables(directory, scale, scratch):
     return manifest
 
 
-def validate_queries(directory, scale):
+def validate_queries(directory, scale, qualification=False):
     expected = {f"q{query:02}.sql" for query in QUERY_IDS}
     if {path.name for path in directory.glob("*.sql")} != expected:
         raise ValueError(f"Expected precisely Q1–Q22 in {directory}")
@@ -149,9 +149,10 @@ def validate_queries(directory, scale):
         params = directory / f"q{query:02}.parameters.tsv"
         template = SOURCE / "queries" / f"{query}.sql"
         text = sql.read_text(encoding="ascii")
+        banner = "-- using default substitutions" if qualification else f"-- using {SEED} as a seed to the RNG"
         if (not re.search(r"\bselect\b", text, re.IGNORECASE) or PLACEHOLDER.search(text)
-                or f"-- using {SEED} as a seed to the RNG" not in text):
-            raise ValueError(f"{sql.name}: missing SQL or seed, or unresolved template directive")
+                or banner not in text):
+            raise ValueError(f"{sql.name}: missing SQL or parameter-mode marker, or unresolved template directive")
         parameter_lines = params.read_text(encoding="ascii").splitlines()
         if len(parameter_lines) != 1:
             raise ValueError(f"{params.name}: expected exactly one parameter record")
@@ -160,7 +161,8 @@ def validate_queries(directory, scale):
             raise ValueError(f"{params.name}: incorrect query ID or substitution count")
         if query == 11:
             threshold = f"{0.0001 / float(scale):.10f}"
-            if values[1].strip() != threshold or threshold not in text:
+            if (not re.fullmatch(r"[0-9]+\.[0-9]+", values[1].strip())
+                    or Decimal(values[1]) != Decimal(threshold) or threshold not in text):
                 raise ValueError(f"{sql.name}: Q11 threshold does not match scale {scale}")
         manifest[str(query)] = {
             **describe_file(sql),
@@ -171,37 +173,45 @@ def validate_queries(directory, scale):
     return manifest
 
 
-def validate_run(scale, repeat):
+def validate_run(scale, repeat, qualification=False):
     data, queries = output_paths(scale, repeat)
     generation = json.loads((queries / "generation.json").read_text(encoding="utf-8"))
-    if generation.get("scale_factor") != scale or generation.get("qgen_seed") != SEED:
-        raise ValueError(f"Generation metadata does not match the selected scale and seed in {queries}")
-    return {"tables": validate_tables(data, scale, BUILD), "queries": validate_queries(queries, scale)}
+    if (generation.get("scale_factor") != scale
+            or generation.get("qgen_seed") != (None if qualification else SEED)
+            or generation.get("parameter_mode", "seeded") != ("qualification" if qualification else "seeded")):
+        raise ValueError(f"Generation metadata does not match the selected scale and parameter mode in {queries}")
+    return {"tables": validate_tables(data, scale, BUILD),
+            "queries": validate_queries(queries, scale, qualification)}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scale-factor", required=True, type=scale_factor)
     parser.add_argument("--compare-repeat", action="store_true")
+    parser.add_argument("--qualification", action="store_true", help="Validate SF 1 default-parameter artifacts.")
     args = parser.parse_args()
     try:
         scale = args.scale_factor
-        artifacts = validate_run(scale, False)
+        if args.qualification and (scale != "1" or args.compare_repeat):
+            raise ValueError("Qualification mode requires a primary SF 1 run.")
+        artifacts = validate_run(scale, False, args.qualification)
         if args.compare_repeat and artifacts != validate_run(scale, True):
             raise ValueError("Repeat generation differs from the primary artifact manifest")
         manifest = {
             "scale_factor": scale,
-            "qgen_seed": SEED,
+            "qgen_seed": None if args.qualification else SEED,
             "repeat_matches": True if args.compare_repeat else None,
             **artifacts,
         }
+        if args.qualification:
+            manifest["parameter_mode"] = "qualification"
         _, queries = output_paths(scale, False)
         output = queries / "artifact-manifest.json"
         output.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     except (OSError, ValueError, sqlite3.Error) as error:
         print(f"[FAIL] {error}", file=sys.stderr)
         return 1
-    print(f"[PASS] Eight pilot tables and Q1–Q22 validated. Manifest at {output}.")
+    print(f"[PASS] Eight SF {scale} tables and Q1–Q22 validated. Manifest at {output}.")
     if args.compare_repeat:
         print("[PASS] All eight datasets, 22 SQL files and 22 parameter logs match the repeat.")
     return 0
