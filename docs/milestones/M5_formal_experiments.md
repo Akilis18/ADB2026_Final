@@ -615,3 +615,66 @@ The index is empty and the changes are ready for operator review.
 - [ ] Operator approval and execution of disposable-schema cleanup.
 - [ ] Operator approval of the engineering commit.
 - [ ] Additional available disk, refreshed preflight and explicit Gate 5A capacity approval.
+
+## M5-B revised experiment readiness
+
+The operator accepted A1–A4 and revised the formal experiment to
+SF 0.01 and SF 1. The original SF 10 construction gate was never
+passed. Its capacity hold is superseded only for the existing
+two-scale study. SF 10 execution stays closed, with historical
+construction, capacity and rollback evidence retained.
+
+Stage A is recorded in commit
+`1fc66057969120560351e4a8f4c5c7479b563190` with the accepted
+15-file engineering inventory above and message
+`feat: qualify SF10 construction and workload recovery infrastructure`.
+All 100 offline tests and preservation checks passed before staging.
+The working tree was clean after the commit and before B2.
+
+The [final experiment matrix](../design/m5/two_scale_experiment_matrix.md)
+defines RQ1–RQ6, the six existing targets, 528 planned latency
+attempts, 36 primary throughput windows, and the 24-attempt
+supplementary SF 1 optimizer arm. The original throughput budget
+is 21 hours. A matched 10.2-hour proposal is subject to separately
+approved feasibility. The new scope does not apply the 199 GiB
+construction screen to these read-only workloads. The protected
+30 GiB runtime reserve and all guard mechanisms remain.
+
+| Scale | Source-manifest SHA-256 | Canonical rows | S0 stored | S1 stored | S2 stored |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 0.01 | `bd5e455aae52e0443f15725896309835e58db6e20956dc78582aca484443bf49` | 86,805 | 26,630 | 71,805 | 86,805 |
+| 1 | `a648ec6c15220f922b778ca27b5466414787e63ad2ae3e78b606efce1a93c969` | 8,661,245 | 2,660,030 | 7,161,245 | 8,661,245 |
+
+The direct engineering inspection checked exact live counts,
+approved DDL, indexes, constraints, grants, free locks, lack of
+unexpected objects and a common current server/session baseline.
+Retained complete canonical verification supplied the content
+evidence. No populations were reloaded and no fresh full
+canonical pass was required. The successful evidence report is
+`build/m5/two-scale-inspect-20261206T174004461491Z/readiness.json`.
+The observed engineering allocation totals in S0, S1 and S2
+order were 18,087,936 / 25,247,744 / 19,169,280 bytes at SF 0.01,
+and 1,660,239,872 / 2,235,138,048 / 1,608,531,968 bytes at SF 1.
+Formal storage and native JSON measurement remain pending.
+
+The runner verified all 132 typed result oracles including LIMIT
+companions against pinned M4 evidence. Pilot direct equivalence,
+SF 1 direct equivalence and SF 1 supplied-answer comparisons
+remain distinct. SF 1 S0 Q17 and Q20 retain their default timeout
+labels and use the separate qualification-only successful results
+as equality oracles if a formal default attempt completes.
+Physical plans cover all 66 SF 1 entries and 63 of 66 pilot
+entries. Only the three SF 0.01 Q15 EXPLAIN plans are missing.
+The matrix contains exact SHOW VIEW administrator SQL for review.
+Existing Q15 runtime privileges suffice for the unchanged lifecycle.
+
+- [x] Stage A engineering commit and preservation verified.
+- [x] Two-scale scope, six target mappings and exact read-only inventory checks.
+- [x] Scale-specific manifests, SQL, parameter and result binding.
+- [x] Allocation, redundancy, complexity and physical-plan preparation.
+- [x] Guarded latency and throughput adapters and separate SF 1 sensitivity.
+- [x] Resource policy, feasibility plan, result contracts and final experiment matrix.
+- [x] 107 offline tests passed, preserving the accepted 100.
+- [ ] Gate 5B owner review, exact-object plan grant approval, and separately approved M5-C measurement.
+
+All formal measurements remain disabled.

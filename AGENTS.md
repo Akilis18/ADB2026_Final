@@ -183,10 +183,12 @@ Use a small pilot dataset before attempting larger experimental datasets.
 The approved development pilot is SF 0.01, conditional on generator support.
 M1 verified this scale with the native Windows build.
 
-Use SF 1 for intermediate integration and qualification-answer validation.
-Use SF 10 for the formal experiments. SF 100 and larger scales are outside
-the current scope. Generating or loading a dataset requires authorization
-for the relevant milestone.
+Use SF 0.01 and SF 1 for the approved formal experiments. SF 1 also
+supplies intermediate integration and supplied-answer qualification.
+SF 10 construction and workload execution are deferred future work.
+SF 100 and larger scales are outside the current scope. Generating,
+loading, or formally measuring a dataset requires authorization for
+the relevant milestone.
 
 Do not mix results from different scale factors without explicitly labeling the distinction.
 

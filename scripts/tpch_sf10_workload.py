@@ -170,8 +170,9 @@ class ActiveSelects:
 
 
 @contextmanager
-def worker(schema, *, condition, session_manifest):
-    if schema not in plan.TARGETS.values():
+def worker(schema, *, condition, session_manifest, scale="10"):
+    targets = plan.TARGETS if scale == "10" else equivalence.targets_for(scale)
+    if schema not in targets.values():
         raise ValueError("Worker target is outside the formal schema set.")
     config = o.connection_config(schema=schema)
     config["read_timeout"] = TIMEOUT//1000 + 60
@@ -193,7 +194,8 @@ def worker(schema, *, condition, session_manifest):
             suffix = f" ON `{schema}`.`{equivalence.m2.VIEW}` TO `{o.ACCOUNT}`@`127.0.0.1`"
             rights = {item.strip() for (grant,) in cur.fetchall() if grant.endswith(suffix)
                       for item in grant[6:-len(suffix)].split(",")}
-            if not {"CREATE VIEW","DROP","SHOW VIEW"} <= rights:
+            required = {"CREATE VIEW", "DROP", "SHOW VIEW"} if scale == "10" else {"CREATE VIEW", "DROP"}
+            if not required <= rights:
                 raise ValueError("Missing approved exact Q15 lifecycle or plan grant.")
 
             def get_optimizer():
@@ -334,8 +336,13 @@ def summarize_window(records, warm_end, end):
             "in_flight_at_start":sum(r["admitted_ns"]<warm_end<=r["completed_ns"] for r in records),
             "in_flight_at_end":sum(r["admitted_ns"]<end<=r["completed_ns"] for r in records),
             "admitted_mix":dict(Counter(r["query"] for r in measured)),
+            "completed_mix":dict(Counter(r["query"] for r in within)),
             "successful_mix":dict(Counter(r["query"] for r in successful)),
             "measured_outcomes":dict(Counter(r["status"] for r in measured)),
+            "late_completions":len(measured)-len(within),
+            "completion_rate":len(within)/len(measured) if measured else None,
+            "success_rate":len(successful)/len(measured) if measured else None,
+            "worker_participation":dict(Counter(r.get("worker",0) for r in measured)),
             "success_per_second":len(successful)*NS/(end-warm_end)}
 
 
@@ -372,8 +379,10 @@ def watch_resources(active, path, event_lock):
         watcher.join(timeout=10)
 
 
-def throughput(stage, orders, queries, qualified, defaults, path, *, warm_seconds=300, measured_seconds=1800):
-    schema = plan.TARGETS[stage]
+def throughput(stage, orders, queries, qualified, defaults, path, *, warm_seconds=300, measured_seconds=1800,
+               scale="10", context=None):
+    targets = plan.TARGETS if scale == "10" else equivalence.targets_for(scale)
+    schema = targets[stage]
     stop = Event()
     finished = Event()
     active = ActiveSelects()
@@ -384,7 +393,7 @@ def throughput(stage, orders, queries, qualified, defaults, path, *, warm_second
     def perform(i, order):
         records = []
         try:
-            with worker(schema,condition="primary",session_manifest=defaults) as (conn,ident):
+            with worker(schema,condition="primary",session_manifest=defaults,scale=scale) as (conn,ident):
                 group.wait(timeout=30)
                 warm = bounds[0]+warm_seconds*NS
                 end = warm+measured_seconds*NS
@@ -395,6 +404,8 @@ def throughput(stage, orders, queries, qualified, defaults, path, *, warm_second
                         break
                     d = {"worker":i,"stage":stage,"query":query,"phase":phase,
                          "attempt":len(records)+1,"admitted_ns":admitted}
+                    if context:
+                        d.update(context(stage, query))
                     benchmark_attempt(conn,ident,schema,queries[query][stage],active,query,
                                       qualified[str(query)][stage],d)
                     d["completed_ns"] = perf_counter_ns()
@@ -449,23 +460,26 @@ def throughput(stage, orders, queries, qualified, defaults, path, *, warm_second
             **summarize_window(records,warm,warm+measured_seconds*NS)}
 
 
-def latency(schedule, queries, qualified, defaults, path):
+def latency(schedule, queries, qualified, defaults, path, *, scale="10", context=None):
     condition = "sensitivity" if schedule["experiment"] == "sensitivity" else "primary"
+    targets = plan.TARGETS if scale == "10" else equivalence.targets_for(scale)
     warm = set()
     active = ActiveSelects()
     event_lock = Lock()
     with ExitStack() as stack:
         breached = stack.enter_context(watch_resources(active,path,event_lock))
-        workers = {s:stack.enter_context(worker(schema,condition=condition,session_manifest=defaults))
-                   for s,schema in plan.TARGETS.items()}
+        workers = {s:stack.enter_context(worker(schema,condition=condition,session_manifest=defaults,scale=scale))
+                   for s,schema in targets.items()}
         for block in schedule["schedule"]:
             for n in block["worker_orders"][0]:
                 for stage in block["schema_order"]:
                     conn,ident = workers[stage]
-                    schema = plan.TARGETS[stage]
+                    schema = targets[stage]
                     phases = ("warmup","measured") if (stage,n) not in warm else ("measured",)
                     for phase in phases:
                         d = {"stage":stage,"query":n,"phase":phase,"repetition":block["repetition"]}
+                        if context:
+                            d.update(context(stage, n))
                         if breached.is_set():
                             raise ResourceStop("Latency watchdog stopped admission.")
                         benchmark_attempt(conn,ident,schema,queries[n][stage],active,n,qualified[str(n)][stage],d)

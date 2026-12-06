@@ -1,5 +1,9 @@
 # M5 formal experimental protocol
 
+The [final two-scale matrix](two_scale_experiment_matrix.md)
+supersedes the SF 10 experimental plan below. The original
+protocol remains the Stage A engineering record.
+
 ## Design and scope
 
 The experimental treatment is database representation, with S0 nested

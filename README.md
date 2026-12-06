@@ -14,12 +14,12 @@ benchmark input data and QGEN supplies query parameters and templates. The
 course study does not claim official TPC-H compliance. Refresh functions, energy
 measurements, and new normalization algorithms are outside the project scope.
 
-The approved development pilot is **SF 0.01**, subject to generator support
-and verified in M1. **SF 1** is for intermediate integration and
-qualification-answer validation, and **SF 10** is for formal experiments.
-SF 100 and larger scales are outside the current scope. The
-[M1 checkpoint](docs/milestones/M1_toolkit_and_pilot.md) describes the
-scale-aware tooling and the verification still needed at SF 10.
+The approved formal scales are **SF 0.01** and **SF 1**. SF 0.01
+also served as the development pilot, and SF 1 supports supplied-answer
+qualification. SF 10 is deferred to future work because of conservative
+capacity and transaction-recovery uncertainty. SF 100 and larger scales
+are outside the project scope. The [formal experiment matrix](docs/design/m5/two_scale_experiment_matrix.md)
+describes the six existing targets and the measurement approval boundary.
 
 ## Native Windows setup
 
