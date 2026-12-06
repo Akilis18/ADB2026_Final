@@ -6,7 +6,7 @@ from datetime import date, datetime, timezone
 from decimal import Decimal
 from hashlib import sha256
 from heapq import merge
-from itertools import batched, groupby, zip_longest
+from itertools import batched, groupby, islice, pairwise, zip_longest
 import json
 from operator import itemgetter
 import re
@@ -21,6 +21,7 @@ else:
 
 
 TARGETS = {"s0": "tpch_s0_sf001", "s1": "tpch_s1_sf001"}
+SF1_TARGETS = {"s0": "tpch_s0_sf1", "s1": "tpch_s1_sf1"}
 REPORTS = original.ROOT / "build" / "m3"
 MANIFEST_SHA256 = "bd5e455aae52e0443f15725896309835e58db6e20956dc78582aca484443bf49"
 PILOT_EVIDENCE_SHA256 = "3d66f0b618fa89cca60dc36430e802c6fe992428137ad5b494cc8e2f804efb3a"
@@ -120,14 +121,24 @@ def decode_lines(order_key, document, columns):
     return result
 
 
-def order_groups(headers, lines):
+def order_groups(headers, lines, *, member_cap=None):
     groups = iter(groupby(lines, key=itemgetter(0)))
     next_group = next(groups, None)
+    previous = None
     for header in headers:
         key = header[0]
+        if member_cap is not None and previous is not None and key <= previous:
+            raise ValueError("Source header keys are not strictly increasing.")
+        previous = key
         if next_group and next_group[0] < key:
             raise ValueError("Line references an absent or out-of-order header.")
-        members = tuple(next_group[1]) if next_group and next_group[0] == key else ()
+        members = ()
+        if next_group and next_group[0] == key:
+            members = tuple(next_group[1] if member_cap is None else islice(next_group[1], member_cap + 1))
+            if member_cap is not None and (len(members) > member_cap or any(
+                left[3] >= right[3] for left, right in pairwise(members)
+            )):
+                raise ValueError("Source order exceeds its member cap or has unordered line identities.")
         yield header, members
         if members:
             next_group = next(groups, None)
@@ -168,7 +179,8 @@ def transform(name, data, tables, metrics):
         yield from source_rows(data, originals[name])
         return
     headers, lines = tables[-2:]
-    for header, members in order_groups(source_rows(data, headers), source_rows(data, lines)):
+    for header, members in order_groups(source_rows(data, headers), source_rows(data, lines),
+                                        member_cap=metrics.get("member_cap")):
         if name == "nested_orders":
             start = perf_counter()
             document = encode_lines(header[0], members, lines.columns[1:])
@@ -281,8 +293,9 @@ def verify_variant(connection, stage, data, tables, expected, metrics=None):
 
 
 @contextmanager
-def variant_session(stage, schema, lock=None):
-    require_target(original.SCALE, stage, schema)
+def variant_session(stage, schema, lock=None, *, scale=original.SCALE):
+    if scale != "1" or SF1_TARGETS.get(stage) != schema or stage not in SF1_TARGETS:
+        require_target(scale, stage, schema)
     with closing(mysql.connector.connect(**original.connection_config(schema=schema))) as connection:
         with closing(connection.cursor(buffered=True)) as cur:
             cur.execute("SELECT DATABASE(), CURRENT_USER(), @@foreign_key_checks, @@sql_mode, @@partial_revokes")
@@ -305,11 +318,16 @@ def variant_session(stage, schema, lock=None):
         try:
             yield connection
         finally:
-            with closing(connection.cursor(buffered=True)) as cur:
-                cur.execute("SELECT RELEASE_LOCK(%s)", (f"{schema}:m3",))
-                released = cur.fetchone() == (1,)
+            if scale == "1" and (connection.unread_result or not connection.is_connected()):
+                connection.close()
                 if lock is not None:
-                    lock["released"] = released
+                    lock["release_by_disconnect"] = True
+            else:
+                with closing(connection.cursor(buffered=True)) as cur:
+                    cur.execute("SELECT RELEASE_LOCK(%s)", (f"{schema}:m3",))
+                    released = cur.fetchone() == (1,)
+                    if lock is not None:
+                        lock["released"] = released
 
 
 def inspect_keys(cur, tables, indexes, include_json_check=False):
@@ -377,10 +395,12 @@ def require_resources(resources, raw_bytes):
         raise ValueError("Insufficient variant-load memory headroom.")
 
 
-def collect_metrics(connection, stage, tables, report):
+def collect_metrics(connection, stage, tables, report, *, tick=None):
     with closing(connection.cursor(buffered=True)) as cur:
         actual = {}
         for table in tables:
+            if tick is not None:
+                tick()
             cur.execute(f"SELECT COUNT(*) FROM {table.name}")
             actual[table.name] = cur.fetchone()[0]
         report["physical_rows"] = actual
@@ -407,12 +427,20 @@ def collect_metrics(connection, stage, tables, report):
         orders = original.schema_tables()[-2]
         with closing(connection.cursor()) as cur:
             wide = rows(cur, "SELECT * FROM wide_lineitem ORDER BY l_orderkey, l_linenumber")
+            if tick is not None:
+                wide = monitored_rows(wide, tick)
             excess, payload = excess_header_bytes(wide, orders)
         occurrences = actual["wide_lineitem"] + actual["residual_orders"]
         if occurrences - report["content"]["orders"]["rows"] != excess:
             raise ValueError("Measured header excess differs from the residual-aware count.")
         report["redundancy"] = {"header_facts": occurrences, "excess_headers": excess,
                                 "redundant_nonkey_values": 8 * excess, "redundant_payload_bytes": payload}
+
+
+def monitored_rows(source, tick):
+    for row in source:
+        tick()
+        yield row
 
 
 def load(connection, stage, schema, data, tables, originals, expected, report, *, recover=False):

@@ -106,7 +106,7 @@ def in_order(rows, order):
     return True
 
 
-def compare_group(actual, expected, kinds):
+def compare_group(actual, expected, kinds, observations=None):
     positions = tuple(i for i, kind in enumerate(kinds) if kind in EXACT)
 
     def identity(row):
@@ -144,9 +144,14 @@ def compare_group(actual, expected, kinds):
         for i, row in enumerate(rows):
             if not match(i, set()):
                 raise ValueError(f"Numeric comparison differs for {row!r}; expected {wanted[:3]!r}")
+        if observations is not None:
+            for candidate, observed_index in assigned.items():
+                for column, (a, e, kind) in enumerate(zip(rows[observed_index], wanted[candidate], kinds, strict=True)):
+                    if kind not in EXACT and a is not None and e is not None:
+                        observations[column] = max(observations.get(column, Decimal(0)), abs(a - e))
 
 
-def compare(query, actual, expected):
+def compare(query, actual, expected, *, observations=None):
     kinds, order = RULES[query]
     if len(actual) != len(expected):
         raise ValueError(f"Row count differs: observed {len(actual)}, reference {len(expected)}")
@@ -159,7 +164,7 @@ def compare(query, actual, expected):
     for _, block in groupby(expected, lambda row: tie_key(row, order)):
         group = list(block)
         try:
-            compare_group(actual[start:start + len(group)], group, kinds)
+            compare_group(actual[start:start + len(group)], group, kinds, observations)
         except ValueError as error:
             raise ValueError(f"At reference row {start + 1}: {error}") from error
         start += len(group)

@@ -46,6 +46,12 @@ results. Q13 and Q22 need the full order-header relation without expanding
 or multiplying lines. Q4 needs EXISTS at order grain. Ensure Q15 drops
 only its own created view and record warnings and residual objects.
 
+The [M4 implementation specification](../m4/query_adaptation_specification.md)
+records the verified access paths. S0 Q4 implements the existence test
+as a positive scalar count over the current array to preserve order-local
+evaluation in MySQL. S0 Q21 scopes both correlated expansions to the
+current order's document.
+
 Expected equivalence is the same typed relational result under accepted
 column mappings, parameters, NULL rules, row multiplicity, ordering
 and LIMIT. Preserve unrounded arithmetic and the established per-query
