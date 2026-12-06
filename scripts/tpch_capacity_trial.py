@@ -321,8 +321,8 @@ def verify(connection, stage, data, tables, expected, directory, tick, report, *
                 raise ValueError(f"{table.name}: comparison differs from accepted SF 1 hash or cardinality.")
             content[table.name] = result
     with closing(connection.cursor(buffered=True)) as cur:
-        predicates = ("NOT EXISTS (SELECT 1 FROM nested_orders o WHERE o.o_custkey=c.c_custkey)"
-                      if stage == "s0" else
+        predicates = ("NOT EXISTS (SELECT 1 FROM orders o WHERE o.o_custkey=c.c_custkey)" if stage == "s2" else
+                      "NOT EXISTS (SELECT 1 FROM nested_orders o WHERE o.o_custkey=c.c_custkey)" if stage == "s0" else
                       "NOT EXISTS (SELECT 1 FROM wide_lineitem w WHERE w.o_custkey=c.c_custkey) "
                       "AND NOT EXISTS (SELECT 1 FROM residual_orders r WHERE r.o_custkey=c.c_custkey)")
         cur.execute(f"SELECT COUNT(*) FROM customer c WHERE {predicates}")
@@ -331,11 +331,18 @@ def verify(connection, stage, data, tables, expected, directory, tick, report, *
             raise ValueError("Customer participation differs from the accepted reference.")
 
 
-def load(connection, stage, schema, data, tables, originals, expected, counts, directory, tick, report):
+def load(connection, stage, schema, data, tables, originals, expected, counts, directory, tick, report,
+         *, manifest_sha256=MANIFEST, expected_customers=50004, inspect_empty=None, rollback_only=False,
+         late_rollback=False):
+    if late_rollback and (not rollback_only or len(originals) != 8
+                          or set(expected) != {table.name for table in originals}):
+        raise ValueError("Late rollback requires a complete canonical reference.")
     with closing(connection.cursor(buffered=True)) as cur:
         if original.schema_objects(cur):
             raise ValueError("SF 1 target must be empty. No SF 1 recovery mode is available.")
         variants.inspect_empty_object_categories(cur)
+        if inspect_empty is not None:
+            inspect_empty(cur)
         cur.execute("SELECT @@max_allowed_packet")
         (packet,) = cur.fetchone()
         metrics = report["transformation"] = {"packet_budget": min(packet // 2, MAX_BATCH_BYTES),
@@ -354,6 +361,9 @@ def load(connection, stage, schema, data, tables, originals, expected, counts, d
         variants.inspect_variant(connection, stage, schema, tables, report)
         connection.commit()
         connection.start_transaction()
+        transaction_started = perf_counter()
+        if rollback_only:
+            report["transaction_started_utc"] = datetime.now(timezone.utc).isoformat()
         try:
             for table in tables:
                 detail = report["load"][table.name] = {"rows": 0, "insert_seconds": 0, "warnings": []}
@@ -373,14 +383,49 @@ def load(connection, stage, schema, data, tables, originals, expected, counts, d
                 if detail["rows"] != counts[table.name]:
                     raise ValueError(f"Unexpected inserted rows in {table.name}.")
             start = perf_counter()
-            verify(connection, stage, data, originals, expected, directory, tick, report)
+            if rollback_only:
+                report["insertion_completed_utc"] = datetime.now(timezone.utc).isoformat()
+                report["uncommitted_rows"] = {}
+                for table in tables:
+                    tick()
+                    cur.execute(f"SELECT COUNT(*) FROM {table.name}")
+                    (count,) = cur.fetchone()
+                    report["uncommitted_rows"][table.name] = count
+                    if count != counts[table.name] or cur.warnings:
+                        raise ValueError(f"Uncommitted population differs for {table.name}.")
+                if late_rollback:
+                    verified_from = perf_counter()
+                    report["precommit_verify_started_utc"] = datetime.now(timezone.utc).isoformat()
+                    verify(connection, stage, data, originals, expected, directory, tick, report,
+                           expected_customers=expected_customers)
+                    report["precommit_verify_seconds"] = perf_counter() - verified_from
+                    report["precommit_verify_completed_utc"] = datetime.now(timezone.utc).isoformat()
+                tick(force=True)
+                if late_rollback:
+                    report["final_resource_check_utc"] = datetime.now(timezone.utc).isoformat()
+                report["transaction"] = "rollback_requested"
+                before = perf_counter()
+                report["pre_rollback_transaction_seconds"] = before - transaction_started
+                report["rollback_requested_utc"] = datetime.now(timezone.utc).isoformat()
+                connection.rollback()
+                report["rollback_seconds"] = perf_counter() - before
+                report["transaction_seconds"] = perf_counter() - transaction_started
+                report["rollback_acknowledged_utc"] = datetime.now(timezone.utc).isoformat()
+                report["transaction"] = "intentionally_rolled_back"
+                return
+            verify(connection, stage, data, originals, expected, directory, tick, report,
+                   expected_customers=expected_customers)
             report["precommit_verify_seconds"] = perf_counter() - start
             tick(force=True)
             with (directory / "commit-intent.json").open("x", encoding="utf-8") as stream:
-                json.dump({"schema": schema, "manifest_sha256": MANIFEST, "content": report["content"]}, stream)
+                json.dump({"schema": schema, "manifest_sha256": manifest_sha256, "content": report["content"]}, stream)
                 stream.flush()
                 os.fsync(stream.fileno())
         except BaseException:
+            if rollback_only and report["transaction"] == "rollback_requested":
+                connection.close()
+                report["transaction"] = "rollback_acknowledgment_uncertain"
+                raise
             report["transaction"] = "rollback_requested"
             try:
                 if connection.unread_result:

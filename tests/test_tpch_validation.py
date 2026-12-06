@@ -86,14 +86,14 @@ class TpchValidationTests(unittest.TestCase):
             for name in ["dbgen.exe", "qgen.exe", "dists.dss", "queries/11.sql"]:
                 (source / name).touch()
             with patch.multiple(generate_tpch, ROOT=root, BUILD=build, SOURCE=source,
-                                QUERY_IDS=(11,)), patch.object(
+                                QUERY_IDS=(11,), SF10_GENERATION_GATE_OPEN=True), patch.object(
                 generate_tpch.shutil, "disk_usage", return_value=SimpleNamespace(free=100 * 1024**3)
             ), patch.object(generate_tpch.subprocess, "run") as run:
                 run.side_effect = [
                     generate_tpch.subprocess.CompletedProcess([], code, b"", b"")
                     for code in [1, 0, 0, 0]
                 ]
-                generate_tpch.generate("10", False)
+                generate_tpch.generate("10", False, approved_sf10=True)
                 for call in run.call_args_list[2:]:
                     argv = call.args[0]
                     self.assertEqual(argv[argv.index("-s") + 1], "10")

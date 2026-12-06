@@ -17,6 +17,7 @@ BUILD = ROOT / "build" / "tpch"
 SOURCE = BUILD / "source"
 SEED = 1729
 QUERY_IDS = range(1, 23)
+SF10_GENERATION_GATE_OPEN = False
 
 
 def scale_factor(value):
@@ -40,7 +41,9 @@ def new_directory(path):
     path.mkdir(parents=True, exist_ok=True)
 
 
-def generate(scale, repeat, qualification=False):
+def generate(scale, repeat, qualification=False, *, approved_sf10=False):
+    if Decimal(scale) == 10 and (not approved_sf10 or not SF10_GENERATION_GATE_OPEN):
+        raise ValueError("SF 10 generation requires separate execution approval.")
     if qualification and (scale != "1" or repeat):
         raise ValueError("Qualification mode requires a primary SF 1 run.")
     data, queries = output_paths(scale, repeat)
@@ -103,9 +106,12 @@ def main():
     parser.add_argument("--scale-factor", required=True, type=scale_factor)
     parser.add_argument("--repeat", action="store_true", help="Generate into separate reproducibility directories.")
     parser.add_argument("--qualification", action="store_true", help="Use default QGEN parameters for SF 1.")
+    parser.add_argument("--approved-sf10-generation", action="store_true",
+                        help="Confirm separate approval for SF 10 generation.")
     args = parser.parse_args()
     try:
-        generate(args.scale_factor, args.repeat, args.qualification)
+        generate(args.scale_factor, args.repeat, args.qualification,
+                 approved_sf10=args.approved_sf10_generation)
     except (OSError, ValueError) as error:
         print(f"[FAIL] {error}", file=sys.stderr)
         return 1
