@@ -21,7 +21,7 @@ PROOF = dict(server_operation_ended=True,q15_worker_lifecycle_clean=True,
 
 class FormalLatencyTests(unittest.TestCase):
     def test_dedicated_gate_and_old_route_rejection(self):
-        with self.assertRaises(ValueError):
+        with patch.object(latency,"D1_GATE_OPEN",False), self.assertRaises(ValueError):
             latency.require_gate(True,"commit","commit")
         with patch.object(latency,"D1_GATE_OPEN",True):
             latency.require_gate(True,"commit","commit")

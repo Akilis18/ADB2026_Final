@@ -32,10 +32,15 @@ position/scale/repetition/query/schema/phase format. It is
 unique within the immutable schedule, and raw records also
 include the run and segment UUIDs. Compatible checkpoints
 occur after a query-scale-repetition group across all three
-designs. Repetition 1 groups have six attempts, including
-the warm-ups, and later groups have three. There are 132
-groups. A query-wide group spanning both scales and all
-repetitions would require reordering and was not selected.
+designs. Verified before D1b, there are **132 checkpoint
+blocks**. The 44 first-repetition blocks have three warm-up
+and three measured attempts each. The 88 later-repetition
+blocks have three measured attempts each. Thus the schedule
+has 132 measured triplets and 44 warm-up triplets, with the
+warm-up triplets embedded in their respective first-repetition
+checkpoint blocks. All 528 attempts belong to these blocks.
+A query-wide group spanning both scales and all repetitions
+would require reordering and was not selected.
 
 The dedicated entry point only runs primary latency, on the
 six approved targets, with one active analytical worker
