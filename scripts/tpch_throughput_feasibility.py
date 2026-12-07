@@ -21,7 +21,7 @@ else:
 
 formal, runner, o = safety.formal, safety.runner, safety.o
 BASELINE = "8e7d52536481c042439522ad0105fb87ee124541"
-D2A_GATE_OPEN = True
+D2A_GATE_OPEN = False
 SEED = 1729
 WARM_SECONDS = 300
 MEASURE_SECONDS = 1800

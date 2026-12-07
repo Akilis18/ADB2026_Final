@@ -828,3 +828,39 @@ The tracked read-only exporter reproduced both outputs exactly.
 - [x] 130 offline tests and accepted fingerprint preservation verified.
 - [x] D1 gate closed and other execution boundaries preserved.
 - [ ] Gate 5D1 owner review before any throughput work.
+
+## D2a matched one-client throughput feasibility
+
+Gate 5D1 was accepted. The operator authorized only the six
+bounded feasibility windows from D1 results baseline
+`8e7d52536481c042439522ad0105fb87ee124541`. The preparation
+commit `ac5fdc7dc98a77cbfb4c64644a572c9f6a4a2326` introduced
+the dedicated coordinator, its tests, and the
+[D2a protocol and complete results](../design/m5/throughput_feasibility.md).
+It reused the result adapter, persistent workers, journal, and
+independent reconciliation. Seed 1729 and the immutable six
+window definitions preserved the same 22-query permutation.
+
+All six windows reached clean terminal records. The journal
+accounts for 114,516 attempts, with 114,514 validated passes
+and two confirmed timeouts. There were 99,075 correct
+in-window measured completions. Five groups met the coverage
+diagnostic. SF 1 S0 admitted eight distinct identities and
+completed six correctly within the window. Q20 timed out
+inside measurement, and Q17 was outstanding at the deadline
+and timed out in the drain. The coverage finding is retained.
+
+Every window closed its only worker and confirmed a clean
+Q15 state. Final six-target audits passed and no resources
+breached their floors. The watched journal and all six sample
+logs remain ignored with byte-reproducible report exports.
+The fixed-time 21-hour and 10.2-hour designs remain under
+review. The results favor reviewing an equal-offered-work
+complete-cycle method for a representative workload.
+
+- [x] Six authorized windows and all attempts reconciled.
+- [x] Measured/warm-up boundaries, coverage, late drain, and cleanup verified.
+- [x] D1 journals and exports preserved, final database and Q15 checks passed.
+- [x] 134 offline tests, dependency, M0, M1, and accepted fingerprint preservation checks passed.
+- [x] Dedicated feasibility gate closed, with all other performance gates closed.
+- [ ] Gate 5D2a owner review and separate approval for any formal throughput or escalation.
