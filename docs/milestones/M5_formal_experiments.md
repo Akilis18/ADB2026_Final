@@ -887,3 +887,17 @@ safe run boundaries. Both execution gates are closed.
 - [x] Read-only resource preflight passed with 167.43 GiB disk free and 26.06 GiB available memory at the sampled point.
 - [ ] Owner approval of proposed protocol and exact one-client manifest, followed by a separately authorized gate opening and refreshed preflight.
 - [ ] Separate four-client authorization after one-client review and resolution of the proposed targeted concurrent Q15 safety check.
+
+## D2b-1 one-client authorization
+
+The operator accepted D2b-P at
+`5b45ca15f298b0b5986dce31b1775649eb7d56fd` and approved 20 pilot
+cycles, one SF 1 cycle, three repetitions, natural cache state
+without dedicated warm-up, the default optimizer and 900-second
+SELECT timeout. Only the one-client gate opens. The original
+manifest remains pinned at
+`d19dc7e8576e49139144232cecd6e3bc6341fb7afd035357991d14e8dfe38630`.
+The documented prepare command binds a second manifest to the
+gate-opening commit. Its schedule, source, parameters, oracles,
+server conditions and policy must equal the approved original
+before the run can start.

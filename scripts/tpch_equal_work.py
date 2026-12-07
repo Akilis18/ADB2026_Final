@@ -22,7 +22,7 @@ else:
 
 safety, formal, runner, o = feasibility.safety, feasibility.formal, feasibility.runner, feasibility.o
 BASELINE = "5ea9293edc05784cfaaa1e9adf6661ce09acb015"
-ONE_CLIENT_GATE_OPEN = False
+ONE_CLIENT_GATE_OPEN = True
 FOUR_CLIENT_GATE_OPEN = False
 SEED = 1729
 CYCLES = {"0.01":20, "1":1}
