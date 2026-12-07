@@ -793,3 +793,38 @@ Free disk was 178,606,276,608 bytes and available RAM was
 - [x] Accepted A3/A4, M5-C, D0, 484 retained JSON, 126 vendor and two executable fingerprints preserved.
 - [x] Zero formal attempts and closed performance gates.
 - [ ] Gate 5D1a owner review before any gate opening.
+
+## D1b completed formal latency
+
+The original gate-opening identity
+`ad391969a543cc0461a9b00d850d16973e41f436` admitted three
+attempts and stopped on unresolved worker disappearance.
+The immutable aborted journal and later independent audit
+remain in the [incident archive](../design/m5/formal_latency_recovery.md#d1b-worker-teardown-incident-and-correction).
+No aborted or engineering verification observations were used
+as final formal attempts. All 12 authorized Q6/Q15 cleanup
+probes passed before the corrective execution commit
+`22ad8852f6928b12ef29fb399fdec5f655ad5d76`.
+
+The fresh run completed all 528 attempts and all 132 matched
+blocks in one segment. The 132 warm-ups produced 130 correct
+completions and two timeouts. The 396 measured attempts
+produced 390 correct completions and six timeouts, all in
+SF 1 S0 Q17 and Q20. Every timeout was independently
+reconciled. All 24 Q15 lifecycles and independent final
+schema and lock checks passed. The dedicated D1 gate is closed.
+
+The [formal latency results](../design/m5/formal_latency_results.md)
+records the command, execution hash, exact evidence hashes,
+relative and cross-scale methods, result and timeout counts,
+Q15 medians, resource and segment evidence, RQ4/RQ6 findings,
+and the proposed throughput coverage review. The raw journal,
+machine-readable results and plot-ready export remain ignored.
+The tracked read-only exporter reproduced both outputs exactly.
+
+- [x] Original schedule, 528 admitted and terminal attempts, no unresolved or unattempted entries.
+- [x] Correctness, confirmed timeout classification, Q15 cleanup, and all six inventories verified.
+- [x] Per-query, Q15, relative, and cross-scale exports and preliminary findings prepared.
+- [x] 130 offline tests and accepted fingerprint preservation verified.
+- [x] D1 gate closed and other execution boundaries preserved.
+- [ ] Gate 5D1 owner review before any throughput work.

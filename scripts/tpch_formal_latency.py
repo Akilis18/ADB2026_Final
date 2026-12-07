@@ -24,7 +24,7 @@ else:
     import tpch_latency_feasibility as d0
 
 runner, o = formal.runner, formal.o
-D1_GATE_OPEN = True
+D1_GATE_OPEN = False
 SOURCE = "build/m5/d1-preflight-20261207T015003764465Z.json"
 SOURCE_SHA256 = "801012f589f183097904c2d4c416932a08412e01c6cbaa577df99b98a83d15b1"
 D0_COMMIT = "153090ee4dd0ab640a6a1c3aeb4352c3116ebf70"
