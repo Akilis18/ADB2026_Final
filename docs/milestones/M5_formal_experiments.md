@@ -901,3 +901,25 @@ The documented prepare command binds a second manifest to the
 gate-opening commit. Its schedule, source, parameters, oracles,
 server conditions and policy must equal the approved original
 before the run can start.
+
+### D2b-1 completion
+
+All 18 one-client runs finished in a single segment under execution
+commit `58558b882321e2e9940002b2caf4942142af6f85`. The journal
+reconciled all 4,158 offered operations. There were 4,151 exact
+successes and seven confirmed SF 1 S0 timeouts. Q17 and Q20 timed
+out in every repetition, and Q9 timed out in repetition three.
+All other operations passed. The segment took 10,208.430 seconds
+including teardown. All 189 Q15 lifecycles and 18 worker closure
+checks passed. The one-client gate is closed.
+
+The [one-client results](../design/m5/equal_work_one_client_results.md)
+records all run outcomes, both manifest hashes, resource and cleanup
+evidence, plot-ready exports, comparisons and the proposed targeted
+Q15 overlap check. The four-client gate remains closed.
+
+- [x] Exact schedule and all offered operations reconciled.
+- [x] Independent six-target audit, Q15 cleanup and worker disappearance passed.
+- [x] 142 offline tests, M0, M1, dependency, preservation and reproducible export checks passed.
+- [x] Both equal-work execution gates closed.
+- [ ] Owner review before any multi-client operation.

@@ -2,7 +2,7 @@ from collections import Counter
 from contextlib import closing, contextmanager, nullcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from threading import Event
+from threading import BrokenBarrierError, Event
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -139,8 +139,12 @@ class EqualWorkTests(unittest.TestCase):
                     patch.object(t.runner,"check_resources",return_value={}):
                 args=(j,"seg",run,{"counts":{"s0":{}}},{"session":[],"server":{}})
                 if stop:
-                    with self.assertRaises(t.runner.ResourceStop):
+                    # A ready peer can see the barrier abort before the stopping
+                    # worker's own ResourceStop reaches the coordinator.
+                    with self.assertRaises((t.runner.ResourceStop, BrokenBarrierError)):
                         t.measure(*args)
+                    self.assertEqual(len(clock), 8)
+                    self.assertFalse(any(fact[0] == "run_terminal" for fact in j.events()))
                 else:
                     t.measure(*args)
                     self.assertEqual(len(clock),8)

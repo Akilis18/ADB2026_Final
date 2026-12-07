@@ -6,7 +6,8 @@ provenance](storage_redundancy_complexity_results.md). The
 [formal latency evaluation](formal_latency_results.md) is complete.
 The accepted D2a feasibility results motivated a proposed
 [equal-work throughput protocol](equal_work_throughput.md) for one
-and four clients. Both execution gates remain closed. The two
+and four clients. The [formal one-client results](equal_work_one_client_results.md)
+are complete. Both execution gates are closed. The two
 fixed-duration designs are retained as planning history.
 Sensitivity remains pending.
 
