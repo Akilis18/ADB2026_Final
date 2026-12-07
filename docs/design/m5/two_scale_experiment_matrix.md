@@ -2,11 +2,16 @@
 
 M5-C completed storage, redundancy, logical complexity, and all
 132 default execution plans. See the [formal results and
-provenance](storage_redundancy_complexity_results.md). Latency,
-throughput, and sensitivity remain pending.
+provenance](storage_redundancy_complexity_results.md). The
+[formal latency evaluation](formal_latency_results.md) is complete.
+The accepted D2a feasibility results motivated a proposed
+[equal-work throughput protocol](equal_work_throughput.md) for one
+and four clients. Both execution gates remain closed. The two
+fixed-duration designs are retained as planning history.
+Sensitivity remains pending.
 
 M5-B authorizes preparation for SF 0.01 and SF 1 using the six
-existing MySQL databases. No formal measurements have run.
+existing MySQL databases.
 The SF 10 construction gate was never passed, is outside this
 experiment and remains closed. Capacity and recovery uncertainty
 justify deferral. Stage A is preserved as engineering evidence.
@@ -19,7 +24,7 @@ justify deferral. Stage A is preserved as engineering evidence.
 | RQ2. How does database normalization affect logical data redundancy? | Primary | Excess order headers, non-key occurrences, canonical payload bytes, and targeted reduction after decomposition. Separate tables for native and serialized JSON. |
 | RQ3. How does normalization affect query complexity? | Supporting | Unweighted vectors for all 22 queries and separate optimizer plan tables. |
 | RQ4. How does normalization affect single-client query latency? | Supporting | Per-query success latency median, range and relative speedup, with completion and error counts displayed next to measured latencies. |
-| RQ5. How does normalization affect analytical workload throughput? | Supporting | Successful operations per second, query mix, completion, concurrency speedup and efficiency. |
+| RQ5. How does normalization affect analytical workload throughput? | Supporting | Proposed complete offered workload, successful operations per second, completion and timeout rates, concurrency throughput gain and efficiency. |
 | RQ6. How do the observed effects differ between SF 0.01 and SF 1? | Cross-scale | Paired descriptive comparisons of the metrics above. Inference is limited to the two observed scales and parameter sets. |
 
 The independent variables are logical representation (S0 nested

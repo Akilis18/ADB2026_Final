@@ -83,7 +83,7 @@ def prepare_queries(manifest, directory):
 
 
 @contextmanager
-def view_lifecycle(cur, query, schema, detail, clock=perf_counter_ns):
+def view_lifecycle(cur, query, schema, detail, clock=perf_counter_ns, *, verify_absence=None):
     if not query.create_view:
         yield
         return
@@ -122,6 +122,8 @@ def view_lifecycle(cur, query, schema, detail, clock=perf_counter_ns):
                 detail["view_cleanup_ns"] = clock()-start
                 if not detail["view_removed"]:
                     raise LifecycleError("Q15 absence could not be verified.")
+                if verify_absence is not None:
+                    verify_absence(detail)
         except o.mysql.connector.Error as error:
             raise LifecycleError("Q15 cleanup requires read-only reconciliation.") from error
         finally:
@@ -227,12 +229,13 @@ def select_rows(conn, ident, schema, sql, active):
     return (names, types, rows), warnings
 
 
-def execute_query(conn, ident, schema, query, active, report, *, capture_plan=False, clock=perf_counter_ns):
+def execute_query(conn, ident, schema, query, active, report, *, capture_plan=False, clock=perf_counter_ns,
+                  verify_view_absence=None):
     report["warnings"] = []
     start = clock()
     try:
         with lifecycle_cursor(conn) as lifecycle:
-            with view_lifecycle(lifecycle, query, schema, report, clock):
+            with view_lifecycle(lifecycle, query, schema, report, clock, verify_absence=verify_view_absence):
                 if capture_plan:
                     try:
                         lifecycle.execute("EXPLAIN FORMAT=JSON "+query.select)
@@ -300,10 +303,10 @@ def validate_timed(number, qualified, actual):
     return candidates is not None and equivalence.valid_limit(number,read_rows(candidates,types),rows)
 
 
-def benchmark_attempt(conn, ident, schema, query, active, number, qualified, detail):
+def benchmark_attempt(conn, ident, schema, query, active, number, qualified, detail, *, verify_view_absence=None):
     try:
         detail["resources"] = check_resources()
-        result = execute_query(conn,ident,schema,query,active,detail)
+        result = execute_query(conn,ident,schema,query,active,detail,verify_view_absence=verify_view_absence)
         comparison_start = perf_counter_ns()
         detail.update(status="PASS" if validate_timed(number,qualified,result) else "INCORRECT_RESULT",
                       rows=len(result[2]),

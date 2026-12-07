@@ -854,13 +854,36 @@ Every window closed its only worker and confirmed a clean
 Q15 state. Final six-target audits passed and no resources
 breached their floors. The watched journal and all six sample
 logs remain ignored with byte-reproducible report exports.
-The fixed-time 21-hour and 10.2-hour designs remain under
-review. The results favor reviewing an equal-offered-work
-complete-cycle method for a representative workload.
+The operator accepted all six D2a windows and the coverage
+failure. Neither fixed-time design was selected for execution.
 
 - [x] Six authorized windows and all attempts reconciled.
 - [x] Measured/warm-up boundaries, coverage, late drain, and cleanup verified.
 - [x] D1 journals and exports preserved, final database and Q15 checks passed.
 - [x] 134 offline tests, dependency, M0, M1, and accepted fingerprint preservation checks passed.
 - [x] Dedicated feasibility gate closed, with all other performance gates closed.
-- [ ] Gate 5D2a owner review and separate approval for any formal throughput or escalation.
+- [x] Gate 5D2a owner review complete at `5ea9293edc05784cfaaa1e9adf6661ce09acb015`.
+
+## D2b-P equal-work throughput preparation
+
+The [equal-work protocol](../design/m5/equal_work_throughput.md)
+defines successful analytical operations per elapsed time for a
+predefined complete offered workload. The proposed schedule uses
+20 measured cycles per worker at SF 0.01 and one at SF 1, with
+natural cache state and no dedicated warm-up. Three matched
+repetitions give 18 runs per client arm, with 4,158 one-client
+and 16,632 four-client offered operations. Cycle counts and the
+warm-up policy await approval. Timeout durations remain part of
+the makespan, with the outcomes counted separately.
+
+The coordinator binds exact schedules and inputs to a clean
+implementation commit. It records a shared barrier, durable
+operation facts, resource observations, independent cleanup and
+safe run boundaries. Both execution gates are closed.
+
+- [x] 142 offline tests, dependency consistency, M0 smoke test and M1 repeat comparison passed.
+- [x] Read-only audit of all six schema inventories, DDL, indexes, grants, settings, objects, locks, 132 typed oracles and 132 physical plans passed.
+- [x] D1 and D2a exporters reproduced four outputs byte for byte. D1 archive, D2a results, A3/A4, 484 retained JSON fingerprints, 126 vendor files and both executables verified.
+- [x] Read-only resource preflight passed with 167.43 GiB disk free and 26.06 GiB available memory at the sampled point.
+- [ ] Owner approval of proposed protocol and exact one-client manifest, followed by a separately authorized gate opening and refreshed preflight.
+- [ ] Separate four-client authorization after one-client review and resolution of the proposed targeted concurrent Q15 safety check.
