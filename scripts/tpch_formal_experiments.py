@@ -42,6 +42,8 @@ def target(scale, stage, schema):
 
 def require_live(kind, scale, stage, schema, workers, approvals):
     target(scale, stage, schema)
+    if kind == "latency":
+        raise ValueError("Formal latency requires the dedicated D1 coordinator.")
     if kind not in START_GIB or (kind == "sensitivity" and scale != "1"):
         raise ValueError("Unapproved formal phase or sensitivity scale.")
     if workers not in (1, 4, 8) or (kind != "throughput" and workers != 1):

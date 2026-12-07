@@ -1,5 +1,9 @@
 # Formal workload measurement proposal
 
+The [D1 recovery protocol](formal_latency_recovery.md) governs
+primary two-scale latency. It supersedes earlier execution
+guidance for pausing and resuming that workload.
+
 ## Latency
 
 Use all 22 query identities, three schemas, one established client,

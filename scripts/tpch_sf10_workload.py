@@ -95,6 +95,7 @@ def view_lifecycle(cur, query, schema, detail, clock=perf_counter_ns):
     detail["view_lock_wait_ns"] = clock()-start
     if not acquired:
         raise TimeoutError("Q15 lock wait timed out.")
+    detail["view_lock_acquired"] = True
     owned = False
     try:
         cur.execute("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=%s",

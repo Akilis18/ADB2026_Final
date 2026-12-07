@@ -143,6 +143,9 @@ The [D0 feasibility protocol](performance_feasibility.md)
 records the bounded latency block and the matched throughput
 proposal for separate review.
 
+Formal latency uses the [dedicated D1 coordinator and recovery protocol](formal_latency_recovery.md).
+The one-scale shared workload entry point does not admit primary latency.
+
 | Arm | Protocol | Budget |
 | --- | --- | --- |
 | Primary latency | One active client, one warm-up per query × schema × scale, three measured attempts. Seeded query order and rotated schema order, naturally warmed buffer pool. | 132 warm-ups and 396 measured attempts, 528 total. |

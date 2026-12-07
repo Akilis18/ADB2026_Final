@@ -759,3 +759,37 @@ was executed. The D0 gate was closed after the launch.
 - [x] Runtime scenarios and matched throughput feasibility proposal.
 - [x] 115 offline tests, pip consistency, M0 smoke, M1 repeat, 132 result oracles and plans, 484 retained fingerprints, 126 vendor hashes, two executable fingerprints, A3/A4 and Git hygiene.
 - [ ] Gate 5D0 owner review and separate authorization before D1 or throughput.
+
+## M5-D1a execution reliability engineering
+
+The operator accepted the original D1 preflight hold. The
+one-scale route, shared execution gate, unverified server-end
+handling and lack of durable pause/resume blocked formal
+execution. Zero D1 attempts were admitted.
+
+The [execution and recovery protocol](../design/m5/formal_latency_recovery.md)
+records the dedicated closed gate, exact future commands,
+SQLite commit and crash boundaries, independent timeout
+reconciliation, and segment provenance. The original
+preflight SHA-256 remains
+`801012f589f183097904c2d4c416932a08412e01c6cbaa577df99b98a83d15b1`.
+All 528 D1 entries exactly match its positions and original
+fields. The augmented canonical schedule digest is
+`ea4b037d3d73407fd650a9c1d2c712995c82cbab138b43706c36cf594762c219`.
+There are 132 matched checkpoints across one experiment.
+
+Read-only readiness report
+`build/m5/d1a-readiness-20261207T021714296918Z.json` has SHA-256
+`f59e3ecba640b0ef0445ab04d196a78a42ca44dcb3abe047ffa2fc736a8db544`.
+It records six exact inventory and grant checks, approved
+settings, all scale and oracle bindings, and free locks.
+Free disk was 178,606,276,608 bytes and available RAM was
+29,428,707,328 bytes. The D1 gate was closed.
+
+- [x] Immutable schedule, two-scale identity, and durable dispatch, observation, and terminal records.
+- [x] Independent timeout reconciliation, Q15 checks and unresolved-operation hold.
+- [x] Matched pause, exact journal and manifest resume binding, duplicate rejection, and segment provenance.
+- [x] 125 offline tests, all 115 accepted tests preserved, and six read-only inventories.
+- [x] Accepted A3/A4, M5-C, D0, 484 retained JSON, 126 vendor and two executable fingerprints preserved.
+- [x] Zero formal attempts and closed performance gates.
+- [ ] Gate 5D1a owner review before any gate opening.
