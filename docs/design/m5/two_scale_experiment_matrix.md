@@ -139,6 +139,10 @@ Keep this targeted capture outside the timed workload.
 
 ## Timing, feasibility and acceptance
 
+The [D0 feasibility protocol](performance_feasibility.md)
+records the bounded latency block and the matched throughput
+proposal for separate review.
+
 | Arm | Protocol | Budget |
 | --- | --- | --- |
 | Primary latency | One active client, one warm-up per query × schema × scale, three measured attempts. Seeded query order and rotated schema order, naturally warmed buffer pool. | 132 warm-ups and 396 measured attempts, 528 total. |

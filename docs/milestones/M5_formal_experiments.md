@@ -724,3 +724,38 @@ were performed.
 - [x] 112 offline tests, dependency consistency, M0 smoke, M1 repeat, 126 vendor files, two executables, 484 retained fingerprints, 132 typed oracles and accepted A3/A4 evidence verified.
 - [x] Storage, latency, throughput, sensitivity and SF 10 execution gates closed.
 - [ ] Gate 5C owner review and separate performance authorization.
+
+## M5-D0 bounded latency feasibility
+
+The operator accepted Gate 5C and authorized D0 only, from
+`d910894b7032c930c4f8123d3d930707d69f0fc0` on
+`feat/m5-formal-experiments`. The [D0 protocol and results](../design/m5/performance_feasibility.md)
+records all 24 attempts in order, source and workload binding,
+resource samples, Q15 stage timings and raw evidence hashes.
+Both scales and all three designs used the common default and
+a 900-second server SELECT limit. No warm-ups or formal timing
+repetitions were collected.
+
+All 24 attempts were accounted for. Twenty-two completed and
+matched their exact typed oracles. SF 1 S0 Q17 and Q20
+returned MySQL 3024 after approximately 900 seconds each,
+confirming the prior default-timeout exposure. Both operations
+ended and the workers disconnected. All six Q15 lifecycles
+and the independent final object and lock checks passed.
+One concurrent watchdog recorded 371 resource samples with
+no floor breach. Full runner wall time was 1,871.495 seconds.
+
+Keep the common 900-second policy, balanced order and full
+528-attempt formal design pending review. Use the D0 runtime
+scenarios for staffing. Retain the original 21-hour versus
+proposed 10.2-hour throughput alternatives. A matched 5 + 30
+minute one-worker feasibility window in each of the six
+groups is proposed first. The shorter design has not been
+adopted. Neither throughput feasibility nor formal performance
+was executed. The D0 gate was closed after the launch.
+
+- [x] Exact implementation, six inventories, M5-C results and typed oracle preflight.
+- [x] All 24 attempt outcomes, timeout classification, Q15 cleanup and independent final audits.
+- [x] Runtime scenarios and matched throughput feasibility proposal.
+- [x] 115 offline tests, pip consistency, M0 smoke, M1 repeat, 132 result oracles and plans, 484 retained fingerprints, 126 vendor hashes, two executable fingerprints, A3/A4 and Git hygiene.
+- [ ] Gate 5D0 owner review and separate authorization before D1 or throughput.
