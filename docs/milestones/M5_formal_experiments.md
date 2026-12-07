@@ -678,3 +678,49 @@ Existing Q15 runtime privileges suffice for the unchanged lifecycle.
 - [ ] Gate 5B owner review, exact-object plan grant approval, and separately approved M5-C measurement.
 
 All formal measurements remain disabled.
+
+## M5-C formal storage, redundancy, and complexity evaluation
+
+The operator accepted Gate 5B and authorized M5-C on
+`feat/m5-formal-experiments` at M5-B commit
+`aff7c5d02fcc71852b69efc18b804c590104d4a6`, following Stage A
+commit `1fc66057969120560351e4a8f4c5c7479b563190`.
+The [M5-C results and reproduction record](../design/m5/storage_redundancy_complexity_results.md)
+contains collection timestamps, commands, per-artifact
+fingerprints, accepted target mappings, plan coverage,
+relative metrics, and the bounded performance feasibility
+proposal. Raw results remain in ignored `build/m5/`.
+
+All six formal allocation snapshots matched the historical
+totals. S1 was largest at both scales. S0 was 5.64% smaller
+than S2 at SF 0.01 and 3.21% larger at SF 1, using S2 as the
+denominator. S1-to-S2 reductions were 24.08% and 28.03%.
+The measured S1 redundancy consisted of 45,175 and 4,501,215
+excess headers. S0 native JSON exceeded the accepted serialized
+representation by 14.08% and 13.72%, respectively.
+
+All 66 structural vectors agreed across scales. The plan
+inventory binds 129 retained plans and three newly captured
+nonexecuting pilot Q15 plans, covering all 132 default entries.
+All three exact SHOW VIEW grants were independently confirmed.
+Each capture recorded Note 1003, verified lock ownership,
+removed its INVOKER view and released the lock. Independent
+rechecks confirmed the six accepted populations, no residual
+Q15 views and free locks. The original SF 1 Q17/Q20 default
+timeouts and separate adjusted plans remain preserved.
+
+The initial JSON collector attempt encountered a reserved-word
+syntax error before creating any Q15 view. It was retained;
+the corrected attempt completed. The standalone collector now
+has its execution gate closed. No formal timings, feasibility
+runs, optimizer sensitivity, schema maintenance or SF 10 work
+were performed.
+
+- [x] Six formal allocation and exact stored-count snapshots, historical comparison and relative metrics.
+- [x] Logical redundancy and native JSON measurements verified at both scales.
+- [x] 66 logical combinations and 132 default plans, including all three pilot Q15 captures.
+- [x] Independent Q15 cleanup, exact preserved inventories, and lock checks.
+- [x] Cross-scale interpretation, machine-readable and plot-ready outputs, and matched feasibility proposal.
+- [x] 112 offline tests, dependency consistency, M0 smoke, M1 repeat, 126 vendor files, two executables, 484 retained fingerprints, 132 typed oracles and accepted A3/A4 evidence verified.
+- [x] Storage, latency, throughput, sensitivity and SF 10 execution gates closed.
+- [ ] Gate 5C owner review and separate performance authorization.

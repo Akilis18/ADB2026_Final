@@ -1,5 +1,10 @@
 # Final two-scale normalization experiment
 
+M5-C completed storage, redundancy, logical complexity, and all
+132 default execution plans. See the [formal results and
+provenance](storage_redundancy_complexity_results.md). Latency,
+throughput, and sensitivity remain pending.
+
 M5-B authorizes preparation for SF 0.01 and SF 1 using the six
 existing MySQL databases. No formal measurements have run.
 The SF 10 construction gate was never passed, is outside this
@@ -112,10 +117,10 @@ index, nested loops, sort, grouping, JSON and materialization.
 Maintain 22 × 3 logical entries per scale and separate default
 physical matrices. The accepted default SF 1 plan summaries
 include S0 Q17 and Q20 even though those queries timed out.
-The only missing plans are the three SF 0.01 Q15 entries.
+The three missing SF 0.01 Q15 entries were captured in M5-C.
 
-After separate approval, an administrator may grant the exact
-missing plan privilege with the following statements. The
+The operator approved these exact-object grants and M5-C
+verified their provisioning before capturing the plans. The
 existing exact Q15 CREATE VIEW and DROP grants already suffice
 for the timing lifecycle. Do not apply schema-wide grants.
 
