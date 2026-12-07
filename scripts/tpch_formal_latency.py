@@ -13,7 +13,7 @@ import re
 import sqlite3
 import subprocess
 from threading import Lock
-from time import monotonic, perf_counter_ns
+from time import monotonic, perf_counter_ns, sleep
 from uuid import uuid4
 
 if __package__:
@@ -33,7 +33,8 @@ D0_REPORTS = {"run.json":"ed30de5819494b3f8ff66cc98f96ae072fa10cb2586ebeae1c81f4
               "summary.json":"3de7150238d47743e1de3d910062a4225cc5a1751f0afb4b9c33d568f1b1390d"}
 POLICY = {"timeout_ms":900_000,"start_disk_gib":45,"runtime_disk_gib":30,
           "start_memory_gib":8,"runtime_memory_gib":4,"monitor_seconds":5,
-          "operator_window_seconds":21_600,"optimizer":"default","active_workers":1}
+          "operator_window_seconds":21_600,"optimizer":"default","active_workers":1,
+          "worker_poll_seconds":0.25,"worker_disappearance_deadline_seconds":10}
 
 
 def utc():
@@ -255,16 +256,45 @@ def independent_cleanup(observer, worker_id, schema, number, result, conn):
                 q15_worker_lifecycle_clean=q15)
 
 
-def independently_absent(observer, worker_id, schema, query):
-    observer.execute("SELECT ID FROM performance_schema.processlist WHERE ID=%s",(worker_id,))
-    closed = observer.fetchone() is None
-    if query != 15:
-        return closed
-    observer.execute("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=%s AND TABLE_NAME=%s",
-                     (schema,formal.eq.m2.VIEW))
-    absent = observer.fetchone()==(0,)
-    observer.execute("SELECT IS_FREE_LOCK(%s)",(schema+":m5:q15",))
-    return closed and absent and observer.fetchone()==(1,)
+def independently_absent(observer, worker_id, schema, query, report):
+    started = monotonic()
+    deadline = started + POLICY["worker_disappearance_deadline_seconds"]
+    report.update(polls=0,final_observation="NOT OBSERVED",outcome="UNCERTAIN")
+    try:
+        while monotonic()<deadline:
+            report["polls"] += 1
+            observer.execute("SELECT ID,USER,DB,COMMAND FROM performance_schema.processlist WHERE ID=%s",(worker_id,))
+            row = observer.fetchone()
+            report["final_observation"] = row if row is not None else "ABSENT"
+            if monotonic()>=deadline:
+                break
+            if row is None:
+                report["outcome"] = "ABSENT"
+                break
+            if row[:3]!=(worker_id,o.ACCOUNT,schema):
+                report["outcome"] = "IDENTITY_MISMATCH"
+                break
+            sleep(min(POLICY["worker_poll_seconds"],max(0,deadline-monotonic())))
+        if report["outcome"]=="UNCERTAIN":
+            report["outcome"] = "DEADLINE_EXPIRED"
+    except o.mysql.connector.Error as error:
+        report.update(outcome="OBSERVER_ERROR",error=o.error_summary(error))
+    finally:
+        report["elapsed_seconds"] = monotonic()-started
+    if report["outcome"]!="ABSENT":
+        return False
+    if query!=15:
+        return True
+    try:
+        observer.execute("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA=%s AND TABLE_NAME=%s",
+                         (schema,formal.eq.m2.VIEW))
+        report["q15_view_absent"] = observer.fetchone()==(0,)
+        observer.execute("SELECT IS_FREE_LOCK(%s)",(schema+":m5:q15",))
+        report["q15_lock_free"] = observer.fetchone()==(1,)
+        return report["q15_view_absent"] and report["q15_lock_free"]
+    except o.mysql.connector.Error as error:
+        report.update(outcome="OBSERVER_ERROR",error=o.error_summary(error))
+        return False
 
 
 def attempt(journal, segment, item, bound, conditions, observer, active, run_id):
@@ -286,7 +316,9 @@ def attempt(journal, segment, item, bound, conditions, observer, active, run_id)
         detail["sql_error_code"] = int(code[1]) if code else None
         journal.append("observation",segment,aid,**detail)
         proof = independent_cleanup(observer,ident,schema,q,detail,conn)
-    proof["worker_closed_and_q15_independently_clean"] = independently_absent(observer,ident,schema,q)
+        proof["worker_closure_requested_utc"] = utc()
+    proof["disappearance"] = {}
+    proof["worker_closed_and_q15_independently_clean"] = independently_absent(observer,ident,schema,q,proof["disappearance"])
     proof["active_registry_empty"] = not active.active
     expected_codes = {"TIMEOUT":3024,"INTERRUPTED":1317}
     if (not all(proof[k] for k in ("server_operation_ended","q15_worker_lifecycle_clean",
@@ -299,9 +331,11 @@ def attempt(journal, segment, item, bound, conditions, observer, active, run_id)
     journal.append("terminal",segment,aid,**detail)
     if detail["status"] not in {"PASS","TIMEOUT"}:
         raise ValueError(f"Unsafe continuation after {detail['status']}.")
+    return detail
 
 
-def execute_segment(journal, saved, bound, conditions, environment, offset, checkpoint, *, blocks=None):
+def execute_segment(journal, saved, bound, conditions, environment, offset, checkpoint, *, blocks=None,
+                    require_success=False):
     entries, segment = saved["entries"],uuid4().hex
     previous = entries[offset-1]["attempt_id"] if offset else None
     with journal.db:
@@ -327,12 +361,14 @@ def execute_segment(journal, saved, bound, conditions, environment, offset, chec
                         raise ValueError("Locked audit differs from the approved preflight.")
             active = runner.ActiveSelects()
             breached = stack.enter_context(runner.watch_resources(active,journal.path.parent/f"{segment}-resources.jsonl",Lock()))
-            observer = stack.enter_context(closing(o.mysql.connector.connect(**o.connection_config())))
+            observer = stack.enter_context(closing(o.mysql.connector.connect(**o.connection_config(),read_timeout=2)))
             cursor = stack.enter_context(closing(observer.cursor(buffered=True)))
             for i in range(offset,len(entries)):
                 if breached.is_set():
                     raise runner.ResourceStop("Resource watchdog stopped admissions.")
-                attempt(journal,segment,entries[i],bound,conditions,cursor,active,saved["run_id"])
+                result = attempt(journal,segment,entries[i],bound,conditions,cursor,active,saved["run_id"])
+                if require_success and result["status"]!="PASS":
+                    raise ValueError("Cleanup verification requires a correct successful result.")
                 offset = i+1
                 if breached.is_set():
                     raise runner.ResourceStop("Resource watchdog stopped continuation.")
@@ -373,9 +409,32 @@ def request_pause(journal):
         journal.append("pause_request",segment,segment)
 
 
+def cleanup_verification_entries():
+    return [dict(item,position=i,attempt_id=f"cleanup/{item['scale']}/{item['stage']}/q{item['query']:02}",
+                 block=f"cleanup/{item['scale']}/q{item['query']:02}",phase="cleanup-verification")
+            for i,item in enumerate((e for e in accepted_schedule()
+                                     if e["query"] in {6,15} and e["phase"]=="warmup"),1)]
+
+
+def verification_evidence(directory):
+    path = directory/"journal.sqlite3"
+    entries = cleanup_verification_entries()
+    with closing(Journal(path)) as journal:
+        events = journal.events()
+        saved = journal.manifest()
+        count, checkpoint = reconcile(entries,events)
+        results = [record for kind,_,_,record in events if kind=="terminal"]
+        if (saved["entries"]!=entries or count!=12 or checkpoint["status"]!="COMPLETE"
+                or any(x["status"]!="PASS" or x["correctness_status"]!="PASS" for x in results)):
+            raise ValueError("The required cleanup verification did not complete successfully.")
+    return dict(run_id=saved["run_id"],completed_utc=checkpoint["utc"],operations=count,
+                relative_path=path.relative_to(formal.ROOT).as_posix() if path.is_absolute() else path.as_posix(),
+                sha256=o.describe_file(path)["sha256"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation",choices=("prepare","start","pause","resume"))
+    parser.add_argument("operation",choices=("prepare","verify-cleanup","start","pause","resume"))
     parser.add_argument("--run-dir",type=Path)
     parser.add_argument("--approved-d1",action="store_true")
     parser.add_argument("--implementation-commit")
@@ -390,6 +449,8 @@ def main():
                 raise ValueError("The dedicated D1 latency gate is closed.")
             head = implementation()
             require_gate(args.approved_d1,args.implementation_commit,head)
+        if args.operation=="verify-cleanup" and (not args.approved_d1 or not D1_GATE_OPEN):
+            raise ValueError("Cleanup verification requires explicit authorization and the D1 gate.")
         if args.max_blocks is not None and args.max_blocks<1:
             raise ValueError("Maximum block count must be positive.")
         if args.operation == "pause":
@@ -401,6 +462,19 @@ def main():
             return
         entries = accepted_schedule()
         bound, bindings, conditions, environment, audits = preflight()
+        verification_dir = runner.plan.ROOT / "d1-cleanup-verification"
+        if args.operation=="verify-cleanup":
+            if args.run_dir is not None or args.max_blocks is not None:
+                raise ValueError("Cleanup verification has one fixed, complete engineering run.")
+            verification_dir.mkdir()
+            saved = dict(run_id=uuid4().hex,entries=cleanup_verification_entries(),
+                         purpose="engineering-cleanup-verification",bindings=bindings,conditions=conditions,
+                         environment=environment,implementation_sha256=o.describe_file(Path(__file__))["sha256"])
+            with closing(Journal(verification_dir/"journal.sqlite3",create=True)) as journal:
+                journal.initialize(saved)
+                execute_segment(journal,saved,bound,conditions,environment,0,None,require_success=True)
+            print(encoded(verification_evidence(verification_dir)))
+            return
         if args.operation == "prepare":
             runner.plan.ROOT.mkdir(parents=True,exist_ok=True)
             path = runner.plan.ROOT / f"d1a-readiness-{datetime.now(timezone.utc):%Y%m%dT%H%M%S%fZ}.json"
@@ -412,11 +486,13 @@ def main():
         if args.run_dir is None:
             raise ValueError("Use --run-dir for a live D1 journal.")
         if args.operation == "start":
+            verified_cleanup = verification_evidence(verification_dir)
             args.run_dir.mkdir(parents=True)
             manifest = dict(run_id=uuid4().hex,journal_id=uuid4().hex,implementation=head,entries=entries,
                             journal_path=str((args.run_dir/"journal.sqlite3").resolve()),
                             schedule_sha256=digest(entries),source_artifact_sha256=SOURCE_SHA256,bindings=bindings,
-                            conditions=conditions,initial_environment=environment,targets=formal.TARGETS,policy=POLICY)
+                            conditions=conditions,initial_environment=environment,targets=formal.TARGETS,policy=POLICY,
+                            preceding_cleanup_verification=verified_cleanup)
             with closing(Journal(args.run_dir/"journal.sqlite3",create=True)) as journal:
                 journal.initialize(manifest)
                 print(encoded(dict(run_id=manifest["run_id"],journal_id=manifest["journal_id"],

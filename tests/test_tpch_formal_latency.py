@@ -147,13 +147,17 @@ class FormalLatencyTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"incident"):
                 latency.reconcile([entry(1)],j.events())
 
-    def exercise_operation(self, status, code, *, idle=True, absent=True, query=17, lifecycle=True, observer_fails=False):
+    def exercise_operation(self, status, code, *, idle=True, absent=True, query=17, lifecycle=True, observer_fails=False,
+                           delayed=False):
         item = dict(entry(1),query=query)
         b = {"1":{"manifest":"m","provenance":{str(query):{"s0":{}}},
                   "queries":{query:{"s0":None}},"results":{str(query):{"s0":None}}}}
         conn = MagicMock(unread_result=False)
         conn.is_connected.return_value=True
         active=MagicMock(active={})
+        observer=MagicMock()
+        observer.fetchone.side_effect=[(12,latency.o.ACCOUNT,"tpch_s0_sf1","Sleep"),None]
+        disappearance=latency.independently_absent
 
         def operation(*args):
             args[-1].update(status=status,error=f"MySQL error {code}",fetch_latency_ns=900_000_000_000,
@@ -164,10 +168,11 @@ class FormalLatencyTests(unittest.TestCase):
                 patch.object(latency.runner,"benchmark_attempt",side_effect=operation), \
                 patch.object(latency.d0,"worker_is_idle",return_value=idle,
                              side_effect=RuntimeError("observer unavailable") if observer_fails else None), \
-                patch.object(latency,"independently_absent",return_value=absent):
+                patch.object(latency,"independently_absent",return_value=absent,wraps=disappearance if delayed else None,
+                             side_effect=disappearance if delayed else None), patch.object(latency,"sleep"):
             j.append("segment_start","s","s")
             expect_raise = not idle or not absent or not lifecycle or observer_fails or status=="INTERRUPTED"
-            args = (j,"s",item,b,{"session":[],"optimizer_sha256":"x"},MagicMock(),active,"r")
+            args = (j,"s",item,b,{"session":[],"optimizer_sha256":"x"},observer,active,"r")
             if expect_raise:
                 with self.assertRaises((ValueError,RuntimeError)):
                     latency.attempt(*args)
@@ -196,6 +201,54 @@ class FormalLatencyTests(unittest.TestCase):
         self.assertEqual(self.exercise_operation("PASS",None,query=15)[-1][0],"terminal")
         for kwargs in ({"lifecycle":False},{"absent":False}):
             self.assertEqual(self.exercise_operation("PASS",None,query=15,**kwargs)[-1][0],"incident")
+
+    def test_bounded_worker_disappearance_cases(self):
+        idle = (12,latency.o.ACCOUNT,"tpch_s0_sf1","Sleep")
+        cases = (
+            (lambda:None, True,1,"ABSENT"),
+            ([idle,idle,None],True,3,"ABSENT"),
+            (lambda:idle,False,40,"DEADLINE_EXPIRED"),
+            ([(12,latency.o.ACCOUNT,"tpch_s1_sf1","Sleep")],False,1,"IDENTITY_MISMATCH"),
+            (latency.o.mysql.connector.Error("inspection error"),False,1,"OBSERVER_ERROR"),
+        )
+        for response, confirmed, polls, outcome in cases:
+            with self.subTest(outcome=outcome,polls=polls):
+                cursor, time_state, evidence = MagicMock(),[0.0],{}
+                cursor.fetchone.side_effect = response
+                def advance(seconds):
+                    time_state[0] += seconds
+                with patch.object(latency,"monotonic",side_effect=lambda:time_state[0]), \
+                        patch.object(latency,"sleep",side_effect=advance):
+                    self.assertEqual(latency.independently_absent(cursor,12,"tpch_s0_sf1",17,evidence),confirmed)
+                self.assertEqual(evidence["polls"],polls)
+                self.assertEqual(evidence["outcome"],outcome)
+                self.assertLessEqual(evidence["elapsed_seconds"],10)
+                self.assertTrue(all(call.args[1]==(12,) for call in cursor.execute.call_args_list))
+
+    def test_q15_cleanup_checked_after_independent_disappearance(self):
+        cursor,evidence = MagicMock(),{}
+        cursor.fetchone.side_effect = [None,(0,),(1,)]
+        self.assertTrue(latency.independently_absent(cursor,12,"tpch_s0_sf1",15,evidence))
+        self.assertTrue(evidence["q15_view_absent"])
+        self.assertTrue(evidence["q15_lock_free"])
+        cursor.fetchone.side_effect = [None,(1,),(1,)]
+        self.assertFalse(latency.independently_absent(cursor,12,"tpch_s0_sf1",15,{}))
+
+    def test_verification_scope_is_exactly_two_queries_in_six_groups(self):
+        entries = latency.cleanup_verification_entries()
+        self.assertEqual(len(entries),12)
+        self.assertEqual({(e["scale"],e["stage"],e["query"]) for e in entries},
+                         {(scale,stage,q) for scale in ("0.01","1") for stage in ("s0","s1","s2") for q in (6,15)})
+        self.assertTrue(all(e["phase"]=="cleanup-verification" for e in entries))
+
+    def test_delayed_teardown_is_recorded_after_operation_for_all_statuses(self):
+        for status,code in (("PASS",None),("TIMEOUT",3024),("INTERRUPTED",1317)):
+            facts = self.exercise_operation(status,code,delayed=True)
+            self.assertEqual([e[0] for e in facts],["segment_start","dispatch","observation","terminal"])
+            observation, terminal = facts[-2][3],facts[-1][3]
+            self.assertEqual(terminal["proof"]["disappearance"]["polls"],2)
+            self.assertEqual(terminal["proof"]["disappearance"]["outcome"],"ABSENT")
+            self.assertEqual(observation.get("fetch_latency_ns"),terminal.get("fetch_latency_ns"))
 
 
 if __name__ == "__main__":

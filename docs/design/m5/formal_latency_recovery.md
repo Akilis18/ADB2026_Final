@@ -171,3 +171,59 @@ A4 supplied the existing timeout, cancellation, termination
 and Q15 safety mechanisms. No new live-safety run is required
 by D1a. Full D1 measurement and analytical summaries remain
 future authorized work.
+
+## D1b worker-teardown incident and correction
+
+The first execution at `ad391969a543cc0461a9b00d850d16973e41f436`
+stopped after two terminal PASS records when attempt
+`003/0.01/r1/q12/s0/warmup` passed its oracle and the observer
+confirmed the operation ended, but worker 511 was still visible
+at the immediate disconnect check. A later read-only audit
+found all three worker IDs absent, six intact inventories
+and no held locks or Q15 views. The original unresolved
+journal outcome is preserved. This is consistent with delayed
+server teardown. The exact delay was not measured.
+
+The aborted run remains in its original namespace, with a
+verified byte-for-byte archive under
+`build/m5/formal-d1-incident-a09a3fea/`. The archive manifest
+SHA-256 is
+`c0a44d1a657cdae3ad4d0fa18dcc5aac0f425550df3e7e769c9c5249944e8d2a`.
+The intact SQLite journal SHA-256 is
+`1057d140f9ed7c8ef764760b1013eb5af916ef91939c095af5bdcf8fc512e049`.
+SQLite integrity and the complete archive inventory were
+verified while the original was quiescent and had no sidecars.
+Both terminal outcomes and the unresolved third observation
+are excluded from the fresh experiment. No replay was attempted.
+
+After normal client closure the corrected observer checks the
+exact ID, loader account and target schema every 250 milliseconds
+until the worker disappears or a monotonic 10-second deadline
+expires. An idle server row is still present. Observer errors,
+identity mismatch, deadline expiry or missing Q15 cleanup evidence
+stop the segment. Poll count, elapsed time, final observation,
+and outcome are stored outside both the SELECT/fetch and the
+accepted operation boundaries. The worker idle check, 3024/1317
+classification, and independent Q15 checks are retained. No
+administrative connection termination is added.
+
+```powershell
+& .venv/Scripts/python.exe scripts/tpch_formal_latency.py verify-cleanup --approved-d1
+```
+
+The fixed engineering verification ran only Q6 and Q15 once
+per approved group. All 12 passed the bound oracles, independent
+termination and disappearance, Q15 cleanup, and final six
+audits. Its journal SHA-256 is
+`561af22858b0447352ca24686dfa028c3f059fc9a1d9e1c6e59ba4ad9d075b59`,
+run ID `c728cded7bc14dfcb9b691575ac3b4da`. Those operations
+are excluded from formal results. They precede the naturally
+warmed fresh run. The new manifest binds the verification
+identity and current observable server and resource state.
+All 129 tests passed under each D1 gate state. Offline timing
+and teardown fault injection does not establish a physical
+durability guarantee.
+
+Use a fresh formal directory such as `build/m5/formal-d1-fresh`
+with the corrected approved commit. Resume, if required, uses
+the same new directory and clean execution checkout.
