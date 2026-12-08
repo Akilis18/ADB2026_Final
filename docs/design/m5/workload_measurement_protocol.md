@@ -1,5 +1,10 @@
 # Formal workload measurement proposal
 
+This proposal records the protocol's development. M5 closed with formal
+two-scale latency and one-client equal-work throughput. SF 10, concurrent
+throughput and optimizer sensitivity are deferred. See the
+[final experimental results](final_experimental_results.md) for the frozen scope.
+
 The [D1 recovery protocol](formal_latency_recovery.md) governs
 primary two-scale latency. It supersedes earlier execution
 guidance for pausing and resuming that workload.

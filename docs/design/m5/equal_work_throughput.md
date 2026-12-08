@@ -1,5 +1,9 @@
 # Proposed equal-work analytical throughput protocol
 
+The operator approved and completed the one-client arm. Both gates are
+closed. The four-client arm and two-worker Q15 overlap check are deferred.
+See the [accepted one-client results](equal_work_one_client_results.md).
+
 Gate 5D2a is accepted at `5ea9293edc05784cfaaa1e9adf6661ce09acb015`.
 All six feasibility windows remain historical observations.
 SF 1 S0 admitted eight query identities and completed six

@@ -4,12 +4,14 @@ M5-C completed storage, redundancy, logical complexity, and all
 132 default execution plans. See the [formal results and
 provenance](storage_redundancy_complexity_results.md). The
 [formal latency evaluation](formal_latency_results.md) is complete.
-The accepted D2a feasibility results motivated a proposed
-[equal-work throughput protocol](equal_work_throughput.md) for one
-and four clients. The [formal one-client results](equal_work_one_client_results.md)
-are complete. Both execution gates are closed. The two
-fixed-duration designs are retained as planning history.
-Sensitivity remains pending.
+The accepted D2a feasibility results motivated the
+[equal-work throughput protocol](equal_work_throughput.md).
+The [formal one-client results](equal_work_one_client_results.md)
+complete M5. All execution gates are closed. The two fixed-duration
+designs are retained as planning history. Four-client throughput and
+optimizer sensitivity are deferred. See the
+[consolidated results](final_experimental_results.md) for the approved
+scope and reproducible handoff.
 
 M5-B authorizes preparation for SF 0.01 and SF 1 using the six
 existing MySQL databases.
@@ -25,7 +27,7 @@ justify deferral. Stage A is preserved as engineering evidence.
 | RQ2. How does database normalization affect logical data redundancy? | Primary | Excess order headers, non-key occurrences, canonical payload bytes, and targeted reduction after decomposition. Separate tables for native and serialized JSON. |
 | RQ3. How does normalization affect query complexity? | Supporting | Unweighted vectors for all 22 queries and separate optimizer plan tables. |
 | RQ4. How does normalization affect single-client query latency? | Supporting | Per-query success latency median, range and relative speedup, with completion and error counts displayed next to measured latencies. |
-| RQ5. How does normalization affect analytical workload throughput? | Supporting | Proposed complete offered workload, successful operations per second, completion and timeout rates, concurrency throughput gain and efficiency. |
+| RQ5. How does normalization affect single-client analytical workload throughput? | Supporting | Complete offered workload, successful operations per second, completion and timeout rates. |
 | RQ6. How do the observed effects differ between SF 0.01 and SF 1? | Cross-scale | Paired descriptive comparisons of the metrics above. Inference is limited to the two observed scales and parameter sets. |
 
 The independent variables are logical representation (S0 nested
@@ -225,5 +227,6 @@ Acceptance requires six verified inventories, exact workload
 binding, approved M5-C resource and timing preflight, complete
 attempt accounting, correct successful results, explicit
 failures and timeouts, Q15 cleanup and restorable settings.
-Storage, latency, throughput and sensitivity execution remain
-disabled pending review.
+Storage, latency and single-client throughput were accepted. These
+procedures remain for historical reproducibility. Further measurement,
+including concurrent throughput and sensitivity, requires separate approval.

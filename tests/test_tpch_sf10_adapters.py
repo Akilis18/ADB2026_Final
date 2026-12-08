@@ -19,7 +19,8 @@ class ConstructionTests(unittest.TestCase):
         with patch.object(build, "REHEARSAL_GATE_OPEN", False):
             with self.assertRaisesRegex(ValueError, "authorization"):
                 build.require_operation("rehearse", "s1", build.REHEARSAL, "1", True)
-        build.require_operation("rehearse", "s1", build.REHEARSAL, "1", True)
+        with patch.object(build, "REHEARSAL_GATE_OPEN", True):
+            build.require_operation("rehearse", "s1", build.REHEARSAL, "1", True)
 
     def test_evidence_binding_and_reconciliation_classification(self):
         with TemporaryDirectory() as directory:

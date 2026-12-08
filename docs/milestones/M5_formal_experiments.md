@@ -923,3 +923,30 @@ Q15 overlap check. The four-client gate remains closed.
 - [x] 142 offline tests, M0, M1, dependency, preservation and reproducible export checks passed.
 - [x] Both equal-work execution gates closed.
 - [ ] Owner review before any multi-client operation.
+
+## Final experimental closure
+
+The operator accepted D2b-1 at
+`f58686fcabfaa9192f4e259984f5e80b6584db9b` and concluded formal
+experimentation. Final scope is SF 0.01 and SF 1 across S0, S1 and
+S2, covering allocation, targeted redundancy, native JSON,
+logical structure, default physical plans, single-client latency,
+and single-client equal-work throughput. SF 10, four-client
+throughput, the Q15 overlap check and optimizer sensitivity are
+deferred. Eight-client throughput, writes, energy and additional
+designs are outside scope. All execution gates, including the
+historical isolated rehearsal gate, are closed.
+
+- [x] Final experiment scope, accepted runs, feasibility and incidents documented.
+- [x] Storage, redundancy, JSON, complexity, latency and throughput consolidated.
+- [x] Evidence registry, metric dictionary, research questions and limitations linked.
+- [x] Report tables and 13 figure datasets reproduced byte for byte.
+- [x] 144 tests, dependencies, M0, M1, six inventories and retained fingerprints verified.
+- [x] Historical exporters verified, with raw journals and generated outputs kept outside Git.
+- [x] M6 handoff prepared for owner review.
+
+The [final results](../design/m5/final_experimental_results.md)
+record the artifact fingerprints and reproducibility checks.
+The [M6 handoff](../design/m5/m6_handoff.md) identifies the
+reference sources and proposed tables and figures. M6 remains
+pending final M5 review.

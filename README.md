@@ -21,6 +21,13 @@ capacity and transaction-recovery uncertainty. SF 100 and larger scales
 are outside the project scope. The [formal experiment matrix](docs/design/m5/two_scale_experiment_matrix.md)
 describes the six existing targets and the measurement approval boundary.
 
+M5 is complete within the approved single-client scope: allocated storage,
+targeted logical redundancy, native JSON representation, logical and physical
+query complexity, formal query latency, and equal-work throughput. Four-client
+throughput and optimizer sensitivity are deferred. The experimental execution
+gates are closed. The [M5 results](docs/design/m5/final_experimental_results.md)
+link to the evidence registry, figure-ready data, and M6 handoff.
+
 ## Native Windows setup
 
 Use PowerShell, Git, VS Code, Python, and a local MySQL Server. MySQL Workbench

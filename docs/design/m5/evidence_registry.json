@@ -1,0 +1,503 @@
+{
+  "future_manifest": {
+    "build/m5/equal-work-c4-4847ecc6.json": "40f8ee4c11d68831d6856b4bf061060af073b96871bec607ab763d5864adadbb"
+  },
+  "groups": [
+    {
+      "bindings": "scale_bindings",
+      "command": "Historical procedures in M1?M4 milestone reports and M5-B readiness",
+      "derived": {},
+      "id": "construction-canonical",
+      "implementation_commit": null,
+      "interpretation": "Verified populations, canonical hashes and result oracles",
+      "limitations": "Milestone-specific collection identities and commands are in the linked reports",
+      "milestones": [
+        "M1_toolkit_and_pilot",
+        "M2_original_database",
+        "M3_normalization_design",
+        "M4_query_equivalence"
+      ],
+      "phase": "qualification",
+      "raw": {
+        "build/m2/adaptation.json": "68b1531300c39b10e55b1d01727bdb8878727c881038b8ce33aeb3f64c083383",
+        "build/m2/load.json": "f566de88b8ef7d3729b87844514eb955a51872bda18f37f1891a35269916422a",
+        "build/m2/queries.json": "297ddbaa06037a5c500ffb75c0103570738467596bcf97f4bf8748c54049ab50",
+        "build/m2/sf1/adaptation.json": "91f33ab20d7cbb2dd273d7f230a120147f3ed5fd4b3621e54192b90612d16def",
+        "build/m2/sf1/load.json": "3574135e4e7775b48d16e9a056194a9b542655591aff5dbcdf10a65d9c43366c",
+        "build/m2/sf1/profile-load-20261205T160820664412Z.json": "9f278a5e09be42d878a5b76763da1575110b874c0cdad000d348be1fac471495",
+        "build/m2/sf1/profile-qualification-20261205T161901673033Z.json": "1f57a8a526d7e2720c0ebe8ff806b84b592102d72a16f44e9d37d7128c27b448",
+        "build/m2/sf1/profile-verify-20261205T161325789465Z.json": "023ab10b518ed8c8488e0c690d464d02d6cf1050671b554c24c1c9a8783a339d",
+        "build/m2/sf1/qualification.json": "92c9af7f0174d290a1d9c352328c236da990a3ffcecd1c731ef70cbf1595b4e8",
+        "build/m2/sf1/recovery-load-20261205T154605762526Z.json": "4c698f13cc7637f946d771e03d5a89f73ade0cdd576cbbda0bb80a8810dc6b82",
+        "build/m2/sf1/verify.json": "98e823121d5159f8b1ba08d7f3ec381386a10554e478a594b0264df8a0348e0f",
+        "build/m2/verify.json": "3d66f0b618fa89cca60dc36430e802c6fe992428137ad5b494cc8e2f804efb3a",
+        "build/m3/s0-verify-20261206T044710281732Z.json": "0556d057d1988df1891b26887885a09c27aef2b97eb1e4e53e080870ee6006e3",
+        "build/m3/s1-verify-20261206T044735635984Z.json": "f6430a74554e21366f6ee87591231d4bc8c45acc59a12235fbbad80cdda72392",
+        "build/m5/20261206T141109883150Z-retained-evidence-sha256.json": "617d8aab3a5cbde17bea465c534020e8383985980392eb1925edf80200b93bb4",
+        "build/m5/two-scale-prepare-20261206T173748959398Z/readiness.json": "4487146567d853ffed609857af8d3a6100adaf97537b0d9fe0671c9fa3426553",
+        "build/tpch/queries/sf0.01/artifact-manifest.json": "bd5e455aae52e0443f15725896309835e58db6e20956dc78582aca484443bf49",
+        "build/tpch/queries/sf1/artifact-manifest.json": "a648ec6c15220f922b778ca27b5466414787e63ad2ae3e78b606efce1a93c969"
+      },
+      "scales": [
+        "0.01",
+        "1"
+      ],
+      "schemas": [
+        "s0",
+        "s1",
+        "s2"
+      ],
+      "status": "accepted",
+      "workload": "SF 0.01 pilot and SF 1 construction, lossless reconstruction and supplied-answer/equivalence qualification"
+    },
+    {
+      "bindings": "scale_bindings",
+      "command": "See M3 transformation contracts and final schema specification",
+      "derived": {},
+      "design": {
+        "docs/design/m3/final_schema_specification.md": "d283aa8462381ee4174797c4393ecdb36de14d55a7d5b6e8b2a130300ba6bf25",
+        "docs/design/m3/original_dependency_analysis.md": "14a158d1c6420b71ec1e09c97977d244c9d215a68a87dd7a4cf5efacf4950bc2",
+        "docs/design/m3/transformation_contracts.md": "c62a2f8fc924579aef561ea9f278641369c6f82e44835724a1b8024ddecf8d5b"
+      },
+      "id": "schema-transformation",
+      "implementation_commit": "a1e68447d13593b56c316f3baedf9499d4f81d2b",
+      "interpretation": "Scoped dependency analysis and lossless mappings",
+      "limitations": "Adopted dependencies support no independently distinct 4NF design",
+      "phase": "design",
+      "raw": {},
+      "scales": [
+        "0.01",
+        "1"
+      ],
+      "schemas": [
+        "s0",
+        "s1",
+        "s2"
+      ],
+      "status": "accepted",
+      "workload": "S0 nested, S1 flattened atomic with residual orders, S2 decomposed relational"
+    },
+    {
+      "bindings": "scale_bindings",
+      "command": "Historical scripts/tpch_storage_complexity.py --approved-m5c. Offline plot_ready(report)",
+      "derived": {
+        "build/m5/m5c-20261207T002201425936Z/plot-ready.json": "2998160be8876c0be075b7d93a31e107ce55d0b3fa46fe766fba5422972d2105"
+      },
+      "id": "physical-storage",
+      "implementation_commit": "aff7c5d02fcc71852b69efc18b804c590104d4a6",
+      "implementation_commit_note": "Accepted collection baseline. The actual collector file fingerprint pins the executed version.",
+      "implementation_sha256": "0593b5ce7d18a25681e651bcc7e77c174f0a1da44c3606e67ccf65903df5ad72",
+      "interpretation": "Clustered/data and secondary allocated bytes by table",
+      "limitations": "Engine allocation estimates and existing index policy",
+      "phase": "formal",
+      "raw": {
+        "build/m5/m5c-20261207T002201425936Z/results.json": "3d6e39b124a788d203db6488ac51a3f1b1489cb4984e6423a16b102537d464ca"
+      },
+      "scales": [
+        "0.01",
+        "1"
+      ],
+      "schemas": [
+        "s0",
+        "s1",
+        "s2"
+      ],
+      "status": "accepted",
+      "workload": "Six InnoDB allocation snapshots"
+    },
+    {
+      "bindings": "scale_bindings",
+      "command": "Historical scripts/tpch_storage_complexity.py --approved-m5c. Offline plot_ready(report)",
+      "derived": {
+        "build/m5/m5c-20261207T002201425936Z/plot-ready.json": "2998160be8876c0be075b7d93a31e107ce55d0b3fa46fe766fba5422972d2105"
+      },
+      "id": "logical-redundancy",
+      "implementation_commit": "aff7c5d02fcc71852b69efc18b804c590104d4a6",
+      "implementation_commit_note": "Accepted collection baseline. The actual collector file fingerprint pins the executed version.",
+      "implementation_sha256": "0593b5ce7d18a25681e651bcc7e77c174f0a1da44c3606e67ccf65903df5ad72",
+      "interpretation": "Targeted excess facts and canonical payload",
+      "limitations": "Canonical payload is a logical encoding",
+      "phase": "formal",
+      "raw": {
+        "build/m5/m5c-20261207T002201425936Z/results.json": "3d6e39b124a788d203db6488ac51a3f1b1489cb4984e6423a16b102537d464ca"
+      },
+      "scales": [
+        "0.01",
+        "1"
+      ],
+      "schemas": [
+        "s0",
+        "s1",
+        "s2"
+      ],
+      "status": "accepted",
+      "workload": "Eight copied non-key order-header fields"
+    },
+    {
+      "bindings": "scale_bindings",
+      "command": "Historical scripts/tpch_storage_complexity.py --approved-m5c. Offline plot_ready(report)",
+      "derived": {
+        "build/m5/m5c-20261207T002201425936Z/plot-ready.json": "2998160be8876c0be075b7d93a31e107ce55d0b3fa46fe766fba5422972d2105"
+      },
+      "id": "native-json",
+      "implementation_commit": "aff7c5d02fcc71852b69efc18b804c590104d4a6",
+      "implementation_commit_note": "Accepted collection baseline. The actual collector file fingerprint pins the executed version.",
+      "implementation_sha256": "0593b5ce7d18a25681e651bcc7e77c174f0a1da44c3606e67ccf65903df5ad72",
+      "interpretation": "Representation overhead relative to serialized bytes",
+      "limitations": "Independent of page allocation",
+      "phase": "formal",
+      "raw": {
+        "build/m5/m5c-20261207T002201425936Z/results.json": "3d6e39b124a788d203db6488ac51a3f1b1489cb4984e6423a16b102537d464ca"
+      },
+      "scales": [
+        "0.01",
+        "1"
+      ],
+      "schemas": [
+        "s0"
+      ],
+      "status": "accepted",
+      "workload": "S0 serialized UTF-8 and JSON_STORAGE_SIZE"
+    },
+    {
+      "bindings": "scale_bindings",
+      "command": "Historical scripts/tpch_storage_complexity.py --approved-m5c. Offline plot_ready(report)",
+      "derived": {
+        "build/m5/m5c-20261207T002201425936Z/plot-ready.json": "2998160be8876c0be075b7d93a31e107ce55d0b3fa46fe766fba5422972d2105"
+      },
+      "id": "logical-complexity",
+      "implementation_commit": "aff7c5d02fcc71852b69efc18b804c590104d4a6",
+      "implementation_commit_note": "Accepted collection baseline. The actual collector file fingerprint pins the executed version.",
+      "implementation_sha256": "0593b5ce7d18a25681e651bcc7e77c174f0a1da44c3606e67ccf65903df5ad72",
+      "interpretation": "Unweighted structural vectors",
+      "limitations": "Counting conventions and workload specific",
+      "phase": "formal",
+      "raw": {
+        "build/m5/m5c-20261207T002201425936Z/results.json": "3d6e39b124a788d203db6488ac51a3f1b1489cb4984e6423a16b102537d464ca"
+      },
+      "scales": [
+        "0.01",
+        "1"
+      ],
+      "schemas": [
+        "s0",
+        "s1",
+        "s2"
+      ],
+      "status": "accepted",
+      "workload": "22 identities ? 3 designs"
+    },
+    {
+      "bindings": "scale_bindings",
+      "command": "Historical scripts/tpch_storage_complexity.py --approved-m5c. Offline plot_ready(report)",
+      "derived": {
+        "build/m5/m5c-20261207T002201425936Z/plot-ready.json": "2998160be8876c0be075b7d93a31e107ce55d0b3fa46fe766fba5422972d2105"
+      },
+      "id": "default-plans",
+      "implementation_commit": "aff7c5d02fcc71852b69efc18b804c590104d4a6",
+      "implementation_commit_note": "Accepted collection baseline. The actual collector file fingerprint pins the executed version.",
+      "implementation_sha256": "0593b5ce7d18a25681e651bcc7e77c174f0a1da44c3606e67ccf65903df5ad72",
+      "interpretation": "Estimated access paths, cardinalities and costs",
+      "limitations": "Default EXPLAIN estimates. Qualification-only retries separated",
+      "phase": "formal",
+      "raw": {
+        "build/m5/m5c-20261207T002201425936Z/results.json": "3d6e39b124a788d203db6488ac51a3f1b1489cb4984e6423a16b102537d464ca"
+      },
+      "scales": [
+        "0.01",
+        "1"
+      ],
+      "schemas": [
+        "s0",
+        "s1",
+        "s2"
+      ],
+      "status": "accepted",
+      "workload": "22 identities ? 3 designs ? 2 scales"
+    },
+    {
+      "accepted_commit": "153090ee4dd0ab640a6a1c3aeb4352c3116ebf70",
+      "bindings": "scale_bindings",
+      "command": "Historical scripts/tpch_latency_feasibility.py --approved-d0",
+      "derived": {
+        "build/m5/d0-20261207T002949258532Z/summary.json": "3de7150238d47743e1de3d910062a4225cc5a1751f0afb4b9c33d568f1b1390d"
+      },
+      "id": "d0",
+      "implementation_commit": "d910894b7032c930c4f8123d3d930707d69f0fc0",
+      "implementation_commit_note": "Commit recorded in all 24 terminal observations; the report also pins the executed collector file.",
+      "implementation_sha256": "f3b9aadc9340164f4a4eed64a763c1ec8725c9ff231cb2e8fd8af2c8939d538a",
+      "interpretation": "Feasibility and safety context",
+      "limitations": "Separate from formal measurements",
+      "phase": "feasibility",
+      "raw": {
+        "build/m5/d0-20261207T002949258532Z/attempts.jsonl": "4943f52a47708da88775aa669fbc51a5ede41914c9e162a81dcbbe2393555487",
+        "build/m5/d0-20261207T002949258532Z/run.json": "ed30de5819494b3f8ff66cc98f96ae072fa10cb2586ebeae1c81f47cf0730aef"
+      },
+      "scales": [
+        "0.01",
+        "1"
+      ],
+      "schemas": [
+        "s0",
+        "s1",
+        "s2"
+      ],
+      "status": "accepted",
+      "workload": "24 bounded matched attempts"
+    },
+    {
+      "bindings": "scale_bindings",
+      "command": "scripts/tpch_latency_results.py on a journal and monitor copy",
+      "derived": {
+        "build/m5/formal-d1-fresh/formal-results.json": "69a5991fd1842b93c9bcb2530d6ee587eb7dd5122cc3a60198ab89dd025b4018",
+        "build/m5/formal-d1-fresh/plot-ready.json": "70c93f4d965adc17952a995313509f6ede3bab9fa0f7ea016a49cb62c8af6476"
+      },
+      "id": "d1",
+      "implementation_commit": "22ad8852f6928b12ef29fb399fdec5f655ad5d76",
+      "interpretation": "Successful SELECT/fetch latency with explicit timeout coverage",
+      "limitations": "Three repetitions, successful-only summaries",
+      "manifest_sha256": "1b37bbff30c8e454d8ba04ae28884c6c670dc801a645d7a3237dcf4a3e1ea",
+      "phase": "formal",
+      "raw": {
+        "build/m5/d1-preflight-20261207T015003764465Z.json": "801012f589f183097904c2d4c416932a08412e01c6cbaa577df99b98a83d15b1",
+        "build/m5/formal-d1-fresh/8bfa4431ad2e431dbd70973047ae6ff6-resources.jsonl": "5ebc70518cfa17a4a20c0455416a1d671152f120a06a16cfbba94dcc8f520d51",
+        "build/m5/formal-d1-fresh/corrective-execution.diff": "263a68fd5da2a0db8ac575eedc98277a610d6c11a5ce2b79d0a3a04265579211",
+        "build/m5/formal-d1-fresh/journal.sqlite3": "17d6647be7ae65d21314e2ab9a01cefdd58ec62ed855fc085b59d2de86d5836e"
+      },
+      "scales": [
+        "0.01",
+        "1"
+      ],
+      "schedule_sha256": "ea4b037d3d73407fd650a9c1d2c712995c82cbab138b43706c36cf594762c219",
+      "schemas": [
+        "s0",
+        "s1",
+        "s2"
+      ],
+      "status": "accepted",
+      "workload": "One client, 132 warm-ups and 396 measured attempts"
+    },
+    {
+      "bindings": "scale_bindings",
+      "command": "scripts/tpch_throughput_feasibility_results.py --output-dir <fresh>",
+      "derived": {
+        "build/m5/d2a-feasibility/feasibility-results.json": "8850a8d3170bfd518506d22bdc689caabd548318fa03e7843cd4d591308dca69",
+        "build/m5/d2a-feasibility/plot-ready.json": "b6bece660c09b5bf2c7def0b501e8e7505e6d72c5b6eab9a8329b47357a89cfb"
+      },
+      "id": "d2a",
+      "implementation_commit": "ac5fdc7dc98a77cbfb4c64644a572c9f6a4a2326",
+      "interpretation": "Coverage and diagnostics",
+      "limitations": "SF 1 S0 coverage failure. Closed-loop fixed-window estimand",
+      "phase": "feasibility",
+      "raw": {
+        "build/m5/d2a-feasibility/journal.sqlite3": "080cb19375217a11a71a6ff9d31e87e729ad3c2f8bdfd5a9e623d4b0a94fef08",
+        "build/m5/d2a-feasibility/w01-resources.jsonl": "1664f53a8f6c25e8308ba59fade2e870c14e19368bc496db328ae342b81ab83a",
+        "build/m5/d2a-feasibility/w02-resources.jsonl": "ae1ab00862f50cfe44b0ed44a91582bd61a1a3695805efeb6c220cddca5812dd",
+        "build/m5/d2a-feasibility/w03-resources.jsonl": "eb0db339fa87636d99f3f6ca5da1eca54e5aa64654320e04336057a300624189",
+        "build/m5/d2a-feasibility/w04-resources.jsonl": "4e307ce95ecca8e6f435c8cdd4b2f9e92e520d9150f1b47b214c4f21a3b58ef2",
+        "build/m5/d2a-feasibility/w05-resources.jsonl": "b41f283264e51b86a5bcb3bffb2c5079f65682b68129e1ad0cdda3f801032323",
+        "build/m5/d2a-feasibility/w06-resources.jsonl": "000a3065b0a71ea244b1567805eb69d79e50ee34d6b69334d657517b15220bb0"
+      },
+      "scales": [
+        "0.01",
+        "1"
+      ],
+      "schedule_sha256": "d5147e89ca86c3f0ea0fb5a56aac7b94153b92c586860138c39d2692cab959f2",
+      "schemas": [
+        "s0",
+        "s1",
+        "s2"
+      ],
+      "status": "accepted",
+      "workload": "Six 300-second warm-up/1800-second measurement windows with drain"
+    },
+    {
+      "bindings": "scale_bindings",
+      "command": "scripts/tpch_equal_work_results.py <run> <fresh>",
+      "derived": {
+        "build/m5/equal-work-one/final-cleanup.json": "0c3c400d71c0f44ad25d1ac234e56b1d49c182e8cd8efac37f0dc2aa9525eb4c",
+        "build/m5/equal-work-one/formal-results.json": "7f1399fe229333419b91e61a277a5edf60c2450d6dbcf45938d50bd04ae9ae62",
+        "build/m5/equal-work-one/plot-ready.json": "69322e63f3627cb45d75307914a1aaa44bbd94b8eb12d70810362d504186f5d5",
+        "build/m5/equal-work-one/summary.json": "89d1dbe342f52294f0718dc320055a95fa39c10de3f44fc6d8dbcaaa4f85220e"
+      },
+      "id": "d2b-1",
+      "implementation_commit": "58558b882321e2e9940002b2caf4942142af6f85",
+      "interpretation": "Correct successes per complete makespan",
+      "limitations": "Naturally warmed, different cycle counts, background checks",
+      "phase": "formal",
+      "raw": {
+        "build/m5/equal-work-c1-9d71ac76.json": "fb1c8ca823161507723274dc22fc64829e6a0a3626524891d3c93d3812cf8ef4",
+        "build/m5/equal-work-c1-a51e80c8.json": "d19dc7e8576e49139144232cecd6e3bc6341fb7afd035357991d14e8dfe38630",
+        "build/m5/equal-work-one/journal.sqlite3": "e652e67f792ecb3405fbfa0b8714b9fde86b51e20309af96c168570345cb99ea",
+        "build/m5/equal-work-one/sf0.01-c1-r1-s0-resources.jsonl": "0c4a0f6d2086fad6631588b8aa1a2a98bf1dfa6729d01796acd500e9003a7271",
+        "build/m5/equal-work-one/sf0.01-c1-r1-s1-resources.jsonl": "d0b6979322d1dbff2d12ddeb8802dd01a77fac74b7143eb613a8081c4a559e67",
+        "build/m5/equal-work-one/sf0.01-c1-r1-s2-resources.jsonl": "a69951b2920df72b917377392bb9ff7c7a3e895e32380910e4ad14be69518e2f",
+        "build/m5/equal-work-one/sf0.01-c1-r2-s0-resources.jsonl": "b9913b95548077631a4e773b6a0613ba16f91d080b836a8b558a0cb2d5dab75e",
+        "build/m5/equal-work-one/sf0.01-c1-r2-s1-resources.jsonl": "ab793e1ccb7d8418ec15f52e1c2e05dd63f26701650a3eddccd649384ecc2eae",
+        "build/m5/equal-work-one/sf0.01-c1-r2-s2-resources.jsonl": "0b49f113d514fc44084219053e7a150300fd484ba3495742b27f1c99f3605f23",
+        "build/m5/equal-work-one/sf0.01-c1-r3-s0-resources.jsonl": "ed8dd9a5764020297260a766150095d73273d247fb8f4df48835ddf9d9464f59",
+        "build/m5/equal-work-one/sf0.01-c1-r3-s1-resources.jsonl": "d94f9a68ad51fb7cf27c9f4b17d0183a4b8f633e0f0b5ce34fd58b9cf5ceb25d",
+        "build/m5/equal-work-one/sf0.01-c1-r3-s2-resources.jsonl": "a189fe83f8f6933fbb15ea97f38e17e114eb00ecc564ed40f49b179a91e3301b",
+        "build/m5/equal-work-one/sf1-c1-r1-s0-resources.jsonl": "d0280264d5f33d8981fb23e3a5eb6cfe32e9e7c7092a45397b2e770112d3bfcf",
+        "build/m5/equal-work-one/sf1-c1-r1-s1-resources.jsonl": "aff3b90e739289460f7acaecb8b24c526f496085ac47eb253bf66fe571a04de9",
+        "build/m5/equal-work-one/sf1-c1-r1-s2-resources.jsonl": "932fdc0ec83a766af7dbf1d90848c291d3800bb9e0d041fc750b8222795f276d",
+        "build/m5/equal-work-one/sf1-c1-r2-s0-resources.jsonl": "33d8411c5ba66e10eba9f05d591393319350ddd97a98dbf9c9855e9a3d3063f9",
+        "build/m5/equal-work-one/sf1-c1-r2-s1-resources.jsonl": "7a0ee8f211ab077683590af7e3b6a80bddadde935c0a071d06f3fe46ca0ab174",
+        "build/m5/equal-work-one/sf1-c1-r2-s2-resources.jsonl": "144f7eb1fda77349b444a80694947b24bdb9f267395b60e803d23e3b4dfc4536",
+        "build/m5/equal-work-one/sf1-c1-r3-s0-resources.jsonl": "59a32b74e0b5e8d798a6cb2201ecdb13407609ea01053150bd46ac0c235aeb45",
+        "build/m5/equal-work-one/sf1-c1-r3-s1-resources.jsonl": "81759bd59ab4fe7e8ae7d356e3673fdf74f5d86147f0b1165f8922da2f78c74b",
+        "build/m5/equal-work-one/sf1-c1-r3-s2-resources.jsonl": "4160541cb479f1c508466873fff0e1cc5dff6559fb52f39ee17a86aede03d501"
+      },
+      "scales": [
+        "0.01",
+        "1"
+      ],
+      "schedule_sha256": "93f1441d1fe1c7f34651de7c95fe2424806bfd70d4e2577921f95b32c2481b26",
+      "schemas": [
+        "s0",
+        "s1",
+        "s2"
+      ],
+      "status": "accepted",
+      "workload": "18 complete offered-work runs, one client, 20 pilot cycles and one SF 1 cycle"
+    },
+    {
+      "accepted_engineering_commit": "1fc66057969120560351e4a8f4c5c7479b563190",
+      "bindings": "scale_bindings",
+      "command": "See M5 Stage A rollback rehearsal runbook",
+      "derived": {
+        "build/m5/20261206T162203278427Z-rehearse-late/checkpoint-review.json": "30b85360792f27022be7e24d5a0ff66afe1dbc2649d0d04fe00149b7e6b18af4"
+      },
+      "id": "rollback-safety",
+      "implementation_commit": null,
+      "implementation_commit_note": "No exact checked-in execution commit is asserted. Use the report's implementation file fingerprint.",
+      "implementation_sha256": [
+        "d4a15e1b47383669d60f40efc1fc2e5b0e28a208cd8f7ccb541c3585d8330bbb",
+        "4443e83c55e4c2a43b3344be932185969bd7f49b36bd7ba1db2365b6f978c5e0"
+      ],
+      "interpretation": "Rollback and cleanup at rehearsed sizes",
+      "limitations": "No SF 10 capacity or duration bound",
+      "phase": "engineering",
+      "raw": {
+        "build/m5/20261206T141109883150Z-rehearsal-independent.jsonl": "8667bf8b7f80a1a14093370d0679fa74bf0c7eb97084af422565a53a81ac0741",
+        "build/m5/20261206T141110081136Z-rehearse/report.json": "d0556b94d6a176596e77a65e8fb630d6829f2093b91004fb6a365fc04bc7ddf1",
+        "build/m5/20261206T150809706630Z-rehearse/report.json": "7f5c4e92b8b23fb71dc09bbdf80b3ceeed7471306ddb7d1eef0569aac89de913",
+        "build/m5/20261206T150825240247Z-rehearse/report.json": "bf7154993ec04832720489404d75884fb7b34bf29c67757006e3c1f697a01575",
+        "build/m5/20261206T150847989968Z-rehearse/report.json": "9ef673cd5c4a8454bdfe44fa0e32b22dca08872ac4399d2d28f7f9a89ce704af",
+        "build/m5/20261206T150859785049Z-rehearse/report.json": "6ff29a48b5f5cd92aa3769b6f93845b69f6afac8b6b0c164d398e51dcf0bbff3",
+        "build/m5/20261206T150922134230Z-rehearse/report.json": "93e1668003d09bf70225e81fe7a93abafbd15edb64167cf85ce98c3d3e0265f2",
+        "build/m5/20261206T151854429030Z-a4-live-safety.jsonl": "41f9d1626d24dd4b59459624b29ad51aa229f1e1a1afbd8a419f8a3a779aea22",
+        "build/m5/20261206T151927931002Z-a4-live-safety.jsonl": "4da72760c90b91f3a8d9460fbf4dda8b6a69a17c76836ecbe2c18165e567add8",
+        "build/m5/20261206T151927931002Z-a4-owned-fixture-cleanup.jsonl": "03a2f85e2eba6aaaed11d34157edb2404c23490754894d39c1ac49139387ebba",
+        "build/m5/20261206T152001591857Z-a4-live-safety.jsonl": "5006556edb1b71bd2f0c336444a38109f32db9179c99fc9427c0453642eb8059",
+        "build/m5/20261206T161015536700Z-a4-adapter-interruption.jsonl": "83d89c5f037d7844004764a151bfcef1974341f49638ceca08967f81a6a97493",
+        "build/m5/20261206T162203074182Z-rehearsal-independent.jsonl": "999bed97dbbbde6ef9c9830e1b6e0a1883a5ba287bd921620a33065a03ee8b3e",
+        "build/m5/20261206T162203278427Z-rehearse-late/report.json": "638eec46e39dde8cfd8e8f980abc469a1a5b3e95e950515eb45b3d3817612ff8"
+      },
+      "scales": [
+        "1"
+      ],
+      "schemas": [
+        "s1"
+      ],
+      "status": "accepted",
+      "workload": "A3 bounded and A4 full SF 1 late rollback and isolated cancellation probes"
+    },
+    {
+      "accepted_commit": "8e7d52536481c042439522ad0105fb87ee124541",
+      "bindings": "scale_bindings",
+      "command": "Historical scripts/tpch_formal_latency.py verify-cleanup",
+      "derived": {},
+      "id": "d1-cleanup",
+      "implementation_commit": "22ad8852f6928b12ef29fb399fdec5f655ad5d76",
+      "interpretation": "Bounded teardown verification",
+      "limitations": "Excluded from latency",
+      "phase": "engineering",
+      "raw": {
+        "build/m5/d1-cleanup-verification/a10d72fd525e405f83e966cfab76daee-resources.jsonl": "4ff15c21e5709a35e0befe03755ac5771e11185a9683d1f72d2e3c3e2ab46f6a",
+        "build/m5/d1-cleanup-verification/journal.sqlite3": "561af22858b0447352ca24686dfa028c3f059fc9a1d9e1c6e59ba4ad9d075b59"
+      },
+      "scales": [
+        "0.01",
+        "1"
+      ],
+      "schemas": [
+        "s0",
+        "s1",
+        "s2"
+      ],
+      "status": "accepted",
+      "workload": "12 cleanup probes before fresh D1"
+    },
+    {
+      "bindings": "scale_bindings",
+      "command": "See formal_latency_recovery.md",
+      "derived": {},
+      "id": "d1-interrupted",
+      "implementation_commit": "ad391969a543cc0461a9b00d850d16973e41f436",
+      "interpretation": "Infrastructure failure and recovery trace",
+      "limitations": "Excluded from formal samples",
+      "phase": "aborted",
+      "raw": {
+        "build/m5/formal-d1-incident-a09a3fea/archive-manifest.json": "c0a44d1a657cdae3ad4d0fa18dcc5aac0f425550df3e7e769c9c5249944e8d2a",
+        "build/m5/formal-d1-incident-a09a3fea/d1a-readiness-20261207T025438829681Z.json": "85491fc20e720cd944c7f564815773c76c28dcc32214a6b9cc107a71e6256900",
+        "build/m5/formal-d1-incident-a09a3fea/gate-opening.diff": "1d7673b508ea946f18f93effef426ec033d8c127ac7628d4fe9c3f8758df8637",
+        "build/m5/formal-d1-incident-a09a3fea/independent-post-stop.json": "af88bb8da1ff0bc4a2de3b59100f154a9bbd572298bea43937d367bcc5c118db",
+        "build/m5/formal-d1-incident-a09a3fea/journal.sqlite3": "1057d140f9ed7c8ef764760b1013eb5af916ef91939c095af5bdcf8fc512e049"
+      },
+      "scales": [
+        "0.01",
+        "1"
+      ],
+      "schemas": [
+        "s0",
+        "s1",
+        "s2"
+      ],
+      "status": "retained incident",
+      "workload": "First D1 implementation stopped for worker teardown"
+    },
+    {
+      "bindings": "scale_bindings",
+      "command": "See storage_redundancy_complexity_results.md",
+      "derived": {},
+      "id": "m5c-first-attempt",
+      "implementation_commit": "aff7c5d02fcc71852b69efc18b804c590104d4a6",
+      "interpretation": "Identifier quoting incident",
+      "limitations": "Excluded from formal collection",
+      "phase": "aborted",
+      "raw": {
+        "build/m5/m5c-20261207T002153673332Z/failure.json": "d264fadcf6e9055a4327a816dcd58397085d43f00d8e81e459766fe24a93f42c"
+      },
+      "scales": [
+        "0.01",
+        "1"
+      ],
+      "schemas": [
+        "s0",
+        "s1",
+        "s2"
+      ],
+      "status": "retained incident",
+      "workload": "Initial collection failed before Q15 creation"
+    }
+  ],
+  "reference_sources": {
+    "references/2501.07449v1.pdf": "e5012b2543c4d8563a3b6fd56f61b8106a6302ea3ce06e22be1da81e59cfc41e",
+    "references/TPC-H_v3.0.1.pdf": "9274d6ee5cbb2071bbb8a2cf71716e212db01c237e3d6fd2b2e9e9014a1fa3b3"
+  },
+  "scale_bindings": {
+    "0.01": {
+      "query_binding_artifact": "build/m5/m5c-20261207T002201425936Z/results.json",
+      "query_binding_pointer": "/scales/0.01/provenance",
+      "source_manifest_path": "build/tpch/queries/sf0.01/artifact-manifest.json",
+      "source_manifest_sha256": "bd5e455aae52e0443f15725896309835e58db6e20956dc78582aca484443bf49"
+    },
+    "1": {
+      "query_binding_artifact": "build/m5/m5c-20261207T002201425936Z/results.json",
+      "query_binding_pointer": "/scales/1/provenance",
+      "source_manifest_path": "build/tpch/queries/sf1/artifact-manifest.json",
+      "source_manifest_sha256": "a648ec6c15220f922b778ca27b5466414787e63ad2ae3e78b606efce1a93c969"
+    }
+  }
+}
