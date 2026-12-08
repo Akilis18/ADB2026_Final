@@ -1,0 +1,191 @@
+{
+  "command": "python analysis/m6/render.py build/m6/paper-figures",
+  "figures": [
+    {
+      "figure": "01-schema",
+      "files": {
+        "01-schema.pdf": "4e0b79d8a6bbd215e92d8a7431fb8dbb7d33ae04ac6712a4df5a3adcf30c1b5a",
+        "01-schema.png": "9391543e2bd8072c2366c421f04eed77c9dddec2dd599cb67302d2acc4535883"
+      },
+      "source_keys": [],
+      "supplemental_source": {
+        "docs/design/m3/final_schema_specification.md": "d283aa8462381ee4174797c4393ecdb36de14d55a7d5b6e8b2a130300ba6bf25"
+      },
+      "use": "Schema design and residual-order handling"
+    },
+    {
+      "figure": "02-storage",
+      "files": {
+        "02-storage.pdf": "37f591ae92ff21229319f330042fa783d8b6051effd72f24f7a1f90687ce0b05",
+        "02-storage.png": "9fc17917af9d7c5e1d6ae9dbd205e96c5a086724f0f31cad69fa71c12ba59a72"
+      },
+      "source_keys": [
+        "physical_storage_breakdown"
+      ],
+      "supplemental_source": null,
+      "use": "Physical allocation breakdown"
+    },
+    {
+      "figure": "03-relative-storage",
+      "files": {
+        "03-relative-storage.pdf": "c53198fe2b5b189644905e91d28fa562d4caf581fa8a41e5d86fe8d783e300db",
+        "03-relative-storage.png": "9a664114d766f1116d028c6ea4d15722b1a4a6eb096ac93bc63aa2d9c4276609"
+      },
+      "source_keys": [
+        "relative_storage_changes"
+      ],
+      "supplemental_source": null,
+      "use": "Transition direction and allocation denominator"
+    },
+    {
+      "figure": "04-redundancy",
+      "files": {
+        "04-redundancy.pdf": "7434c1d6162b380a93b54e12f46ab8479e1ba861637c02b4da93d1abfc914656",
+        "04-redundancy.png": "6f0e5aa84b28a641725d555cc798e829ad9525112b969b4abe8a7de7174c1a07"
+      },
+      "source_keys": [
+        "header_copies_and_payload"
+      ],
+      "supplemental_source": null,
+      "use": "Targeted excess eliminated by decomposition"
+    },
+    {
+      "figure": "05-native-json",
+      "files": {
+        "05-native-json.pdf": "1e0edb464a418b7cabe16cedbf7c79eca6f66133ea87e29546e4fc6f80527d7d",
+        "05-native-json.png": "11541196f5cf22e77249d33ec9a7c110ed5b23313be398dbafe34dc2ec9fd06f"
+      },
+      "source_keys": [
+        "native_json_overhead"
+      ],
+      "supplemental_source": null,
+      "use": "Native overhead relative to serialized UTF-8"
+    },
+    {
+      "figure": "06-complexity",
+      "files": {
+        "06-complexity.pdf": "980cfb63732ab905e7f5d046dd9d96d4680aacb4519398244d5214ef9275d5bf",
+        "06-complexity.png": "26cd0fa45ea462d3321f38728e8690aa521666db864dcefe456d915e4c424944"
+      },
+      "source_keys": [
+        "query_complexity"
+      ],
+      "supplemental_source": null,
+      "use": "Selected unweighted logical categories"
+    },
+    {
+      "figure": "07-latency-sf001",
+      "files": {
+        "07-latency-sf001.pdf": "b7659adbeea1ac49b020e8c1137f203c6fc25b25ff43ed70118a68ac833bba98",
+        "07-latency-sf001.png": "213722c09f949801743f7d0b221640f5bf4b5d40180841226fd0c524cb5eeb6a"
+      },
+      "source_keys": [
+        "latency_sf001"
+      ],
+      "supplemental_source": null,
+      "use": "Successful D1 SELECT/fetch medians"
+    },
+    {
+      "figure": "08-latency-sf1",
+      "files": {
+        "08-latency-sf1.pdf": "c536439cdc7cb3bac52ab9fb79402b04f6a834f6a5dbdd81f1abbe5aa5676634",
+        "08-latency-sf1.png": "f6a1cd78dece9705b6293e2f4829fe2288099c0c6925a0d50dfd773fad0c22b9"
+      },
+      "source_keys": [
+        "latency_sf1"
+      ],
+      "supplemental_source": null,
+      "use": "Successful D1 SELECT/fetch medians"
+    },
+    {
+      "figure": "09-relative-latency",
+      "files": {
+        "09-relative-latency.pdf": "d768cfc9586da66eeaa78430740fa1f6092b174ebb02a192dbe9374cb69082cf",
+        "09-relative-latency.png": "beb9cae1f2694ba7aa741d3de3cdf38245acfa3c927fc28a5ba99432d326b512"
+      },
+      "source_keys": [
+        "relative_latency"
+      ],
+      "supplemental_source": null,
+      "use": "Matched ratios, zero denotes equal latency"
+    },
+    {
+      "figure": "10-completion",
+      "files": {
+        "10-completion.pdf": "f42d04afe7fd99d14acbd0e5e6563b12a2d5aa8b2012ccb2fde54568792396ca",
+        "10-completion.png": "336fad0cef5d6a54947f7b1fd224fe00fc6791f56f83614b7ed81b7822453a30"
+      },
+      "source_keys": [
+        "latency_completion"
+      ],
+      "supplemental_source": null,
+      "use": "Measured D1 correct and timed-out attempts"
+    },
+    {
+      "figure": "11-throughput",
+      "files": {
+        "11-throughput.pdf": "c7734e210ef25a30966d4a163982272d24ac996f833df52bf1ccfb14598a1e11",
+        "11-throughput.png": "a8fffd2d5353b6205880a2cfbe1df82745b5cb5a977b45723c409b6a2bc2d1eb"
+      },
+      "source_keys": [
+        "workload_makespan"
+      ],
+      "supplemental_source": null,
+      "use": "Median, observed range and individual repetitions"
+    },
+    {
+      "figure": "12-makespan",
+      "files": {
+        "12-makespan.pdf": "e0adfd0dd81d5f6497d2a3785ff9cd49692d202d07f4e3d097dcfe8acdc7a16f",
+        "12-makespan.png": "8d025294e462d746d2a1543d0e14bc4d7f2668a4f06d3ae25a59d2b51c63dfa5"
+      },
+      "source_keys": [
+        "workload_makespan"
+      ],
+      "supplemental_source": null,
+      "use": "Median, observed range and individual repetitions"
+    },
+    {
+      "figure": "13-tradeoff",
+      "files": {
+        "13-tradeoff.pdf": "5b1a1021919af050bbf2b292b435882abbd99694c6d955ee5f9034958df457e8",
+        "13-tradeoff.png": "9a5e8e22de4e7a9a18fbefb6d5cc6bd5a9f9605b20bce8e838bcd47bd926e594"
+      },
+      "source_keys": [
+        "storage_throughput_tradeoff"
+      ],
+      "supplemental_source": null,
+      "use": "Within-scale physical storage and throughput trade-off"
+    }
+  ],
+  "inputs": {
+    "build/m5/closure/figure-data.json": "447050d339f9206ba0322993ebe32037c07518f0469dd9c89e62468acfcb8032",
+    "build/m5/closure/final-evidence.json": "50353cc5b506e9597e5096f49520e62f7a6aa808ed46c59e1c8990db27d2869a",
+    "build/m5/closure/report-tables.json": "813ff4f8e4dba152977bfbc133a042e83f249f44a0d1bb633f59b2fcc17fa8b4"
+  },
+  "tables": {
+    "case-study-latency.csv": "f960ec8677bf4601666a780a324dbb5c26f7f5fd661a40234219631923fca280",
+    "case-study-plans.csv": "62abcff0431774b6b9d2d36f953cfdf87ee8c09256b2fa2cfa701c1234b7c28e",
+    "case-study-throughput.csv": "f2555d2942049fda8479c54302c87bb40bd8da33bd8dd057de0aecde2c8aa2ad",
+    "complexity-totals.csv": "efc9185bf94d23b179d761f8a718a43f1af9597927683dea27888c0b57d94611",
+    "configuration.csv": "15d29ad3f5cbf5704f700d40cb37b55204440d6049247e1f88da7d19c1ce8e14",
+    "inventory-and-storage.csv": "16adf74a63b1660cce6aa74b8cdf5aa6e4d7d2b7d42c41dd12552db77dd89508",
+    "latency-by-attempt.csv": "02ac46b6735a239717f9629fb3f9b9d436b09b8b0c20ef59bc8fb8ab27e629e3",
+    "latency-by-query.csv": "5a5ce6e211656079f496a9efe96884cd54a352543b779ea0de45c02dccf48f46",
+    "logical-complexity.csv": "cafc46fe5747a32e45ebb3c11f9c23a6c7e8673e4d4db2313da3505a0e99cac2",
+    "native-json.csv": "a7eb167905c1894cb67662be29dbb25bb42d664c13b07e3bb3bfaa2a6aac4c31",
+    "physical-plans.csv": "b3fddde55621fdbf257a3a7499ae9957600264ad53c13ce0cf6d078f753042c9",
+    "plan-changes.csv": "51d28c9aa9ccb530ce293a9f02e20d0e315ebd791f31eec0144a2eb008de733b",
+    "q15-latency-lifecycle.csv": "2327131143c2b9f65f70799413ef5dfe364b40901f674ce03d88a10f15b663ee",
+    "q15-throughput-lifecycle.csv": "7d755a0d15b0b9fc09fa0c70562b709567af9976b18708c96ef7d81f6fc8d823",
+    "redundancy.csv": "c0fc1d95f36895d20ac3c9791bf6d71607f9cf9084b4fcbd7cfeaf32e0f2338e",
+    "report-tables.md": "ed1b25b2b3ca23d0c6c8f9fe4241ece2df948d8ed97a9689818b9cb47891a4b6",
+    "research-findings.csv": "b713176d11750ef4ec624b8e9f9906f61712974046ea67d81e4a87224d7d5b2e",
+    "storage-by-table.csv": "8fa17209346c791b9bc73c86d56b3b98d8ef8901be0b9fe4820e1708bd4d4715",
+    "storage-transitions.csv": "ff280621f3718317a2d7955779ff2b19e34c4761dab76734f1d2c65d0a31a4a1",
+    "throughput-by-run.csv": "e94ae46854febb88df724d5215d3a533f9f35f6cf71b731e6d7fbc7eb1fb40e4",
+    "throughput-groups.csv": "c1e12647d078d71a7e128bb27db5f1d7e6fdc600a42f9060e468b97be2a9bb2d",
+    "throughput-relative.csv": "ab10c65e3502aef0c09776fa4155ede192b5385ff25383c8a0d166b193ed6a7d",
+    "throughput-table.tex": "5e3dad9a2a5dcb4e6510275e83410bc02fc63ec620dd23b56c768efbf7ad7d6d"
+  }
+}
