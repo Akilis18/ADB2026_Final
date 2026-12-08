@@ -1,0 +1,189 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite,graphicx,booktabs,amsmath,url,flushend}
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes-regular.otf}[
+    BoldFont=texgyretermes-bold.otf,
+    ItalicFont=texgyretermes-italic.otf,
+    BoldItalicFont=texgyretermes-bolditalic.otf]
+\fi
+\graphicspath{{build/m6/paper-figures/}{../../../build/m6/paper-figures/}}
+\title{The Impact of Database Normalization on Storage Efficiency and Data Redundancy}
+\author{\IEEEauthorblockN{Author details pending confirmation}
+\IEEEauthorblockA{Advanced Database course project}}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We compare nested JSON orders (S0), atomic flattened line items (S1), and decomposed relational orders and lines (S2) using equivalent TPC-H-derived data at scale factors (SFs) 0.01 and 1 on MySQL. Relative to S1, S2 reduced combined InnoDB allocation by 24.08\% and 28.03\%, eliminating 45,175 and 4,501,215 excess order-header copies, respectively. S0 used less storage than S2 at SF 0.01 and more at SF 1. Of 396 measured latency attempts, 390 completed correctly and six timed out. Across 18 one-client complete-workload runs, 4,151 of 4,158 operations completed correctly. At SF 1, S1 delivered approximately twice S2's median successful throughput, while S2 occupied fewer bytes. These findings show that storage, repeated facts, and analytical performance can favor different representations under the evaluated conditions.
+\end{abstract}
+\begin{IEEEkeywords}
+Database normalization, data redundancy, storage allocation, TPC-H, analytical workloads
+\end{IEEEkeywords}
+
+\section{Introduction}
+An order header describes the order as a whole, while individual lines describe the items within it. Flattening both levels into a line-oriented table repeats the header. Decomposition retains the header once, with a key linking it to its lines. Nesting also retains one header, but stores the lines as a collection. These three alternatives preserve the same facts while changing their storage footprint and how queries retrieve them.
+
+Our primary questions are how normalization affects physical allocation (RQ1) and targeted logical redundancy (RQ2). We additionally examine query structure and default execution plans (RQ3), single-client query latency (RQ4), and single-client complete-workload throughput (RQ5). RQ6 asks how these comparisons change between SF 0.01 and SF 1. We distinguish observed trade-offs from mechanisms established by dependencies and from possible causes of performance differences.
+
+\section{Related Work}
+Taipalus studied four logical designs using an IMDb extract in PostgreSQL 16.1, seven read queries, and 48 clients across three one-hour tests per design \cite{taipalus}. The indexed footprint fell from 27.1 GB in the reported 1NF design to 24.3 GB in the 2NF design, then rose to 26.0 GB in the final design (Fig.~2 of \cite{taipalus}). Throughput increased substantially from 1NF to 2NF and differed little between the two higher-normalization stages. The study motivates examining storage and performance separately.
+
+We retain that comparative motivation and adapt the dataset, engine, schema and index policy, workload, and timing protocol. Our study adds dependency-targeted redundancy counts and compares equivalent results over 22 analytical query identities with one client. The TPC-H specification supplies the relation definitions, workload semantics, generation rules, and qualification basis \cite{tpch}. Taipalus's fixed-duration transaction rates and our complete-workload rates describe different workloads and client conditions. This course study uses TPC-H-derived workloads and reports no official TPC-H score.
+
+\section{Schema Design and Normalization}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{01-schema.pdf}
+\caption{Representations of the order and line facts. An order without lines retains its header in each design.}
+\label{fig:schema}
+\end{figure*}
+Fig.~\ref{fig:schema} shows the changing portion of the schema. S0 stores one header and a typed JSON line array per order. S1 stores one atomic row per line with the associated header, with a residual-order table for orders without lines. S2 stores one header per order and a separate line relation keyed by order and line number. Six shared entity and lookup tables retain their facts in every design.
+
+The order key determines eight non-key header fields. In S1 that key is a proper subset of the flattened line key, so this partial dependency explains the repeated header facts. S2 separates the two levels of facts. Ordered canonical hashes verified that all designs reconstruct the original relations, including orders without lines and customers without orders. The approved dependency model supplies no separate fourth-normal-form contrast. Declared keys and schema-required supporting indexes were retained, with no workload-specific additions during measurement.
+
+\section{Experimental Methodology}
+\begin{table}[!b]
+\caption{Experimental configuration}
+\label{tab:configuration}
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+Factor & Setting\\
+\midrule
+Engine & MySQL 9.3.0, InnoDB\\
+Host & Native Windows, 20 logical CPUs\\
+InnoDB buffer pool & 128 MiB\\
+SF & 0.01 and 1\\
+Reconstructed rows & 86,805 and 8,661,245\\
+Workload & 22 identities, one client\\
+Optimizer & Common default settings\\
+Measured repetitions & Three per condition\\
+SELECT timeout & 900 s\\
+Throughput cycles & 20 at SF 0.01; one at SF 1\\
+\bottomrule
+\end{tabular}
+\end{table}
+DBGEN and QGEN supplied the data and query inputs \cite{tpch}. At SF 1 the reference schema was qualified using supplied answers and default parameters. Typed result equivalence was verified across each set of schema variants with matching scale-specific parameters. Formal workloads used the accepted scale-specific parameter sets and schedules. Table~\ref{tab:configuration} summarizes the conditions.
+
+Combined physical allocation sums clustered/data and secondary-index allocations from InnoDB metadata. Internal free bytes are reported separately. Transition percentages divide the allocation difference by the starting design's allocation. Project figures use MiB ($2^{20}$ bytes); MB and GB denote $10^6$ and $10^9$ bytes. The raw storage tables retain exact bytes and the cited IMDb values retain their reported GB units.
+
+For an order with \(l>0\) lines, S1 has \(l-1\) excess headers. An order preserved in the residual table contributes zero excess headers. We count eight non-key occurrences per excess header and sum their canonical encoded payload. Native JSON size and serialized UTF-8 size are recorded separately. Logical complexity uses unweighted SQL operation counts. Default physical plans retain access paths, estimated rows, costs and features.
+
+The latency study used one warm-up and three measured attempts per query, design, and scale. Successful SELECT/fetch latency excludes validation and teardown; operation and Q15 lifecycle durations are retained separately. Matched latency divides the successful design median by the S2 median for the same scale and query. If no attempt succeeded, the median and dependent ratio are unavailable.
+
+The throughput study used one persistent worker per run, a predefined complete workload, and naturally warmed cache conditions without dedicated throughput warm-up. Its makespan extends from release to verified terminal accounting and includes complete fetch, validation, lifecycle and scheduling work, and elapsed timeout time. Teardown and independent reconciliation are in a separate operational duration. Successful throughput divides correct completions by makespan. Offered-work rate divides offered operations by makespan. The earlier fixed-window feasibility run for SF 1 S0 admitted only eight distinct identities and completed six correctly inside measurement, motivating the complete-workload design. Those feasibility observations remain separate.
+
+\section{Results}
+\subsection{Physical allocation and targeted redundancy}
+\begin{table*}[!t]
+\caption{Exact InnoDB allocations in bytes. Internal free bytes are reported separately.}
+\label{tab:storage}
+\centering
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+SF & Design & Stored rows & Clustered/data & Secondary index & Combined & Internal free\\
+\midrule
+0.01 & S0 & 26,630 & 17,580,032 & 507,904 & 18,087,936 & 8,388,608\\
+0.01 & S1 & 71,805 & 19,726,336 & 5,521,408 & 25,247,744 & 8,388,608\\
+0.01 & S2 & 86,805 & 16,023,552 & 3,145,728 & 19,169,280 & 12,582,912\\
+1 & S0 & 2,660,030 & 1,597,407,232 & 62,832,640 & 1,660,239,872 & 23,068,672\\
+1 & S1 & 7,161,245 & 1,788,264,448 & 446,873,600 & 2,235,138,048 & 23,068,672\\
+1 & S2 & 8,661,245 & 1,344,372,736 & 264,159,232 & 1,608,531,968 & 28,311,552\\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{02-storage.pdf}
+\caption{Physical allocation in MiB by component. The panels have different vertical ranges for the two scales.}
+\label{fig:storage}
+\end{figure*}
+S0 to S1 increased combined allocation by 39.58\% and 34.63\% at SF 0.01 and SF 1 respectively. S1 to S2 then reduced it by 24.08\% and 28.03\%. Relative to S0, S2 occupied 5.98\% more at SF 0.01 and 3.11\% less at SF 1 (Table~\ref{tab:storage}, Fig.~\ref{fig:storage}). S0's secondary-index savings relative to S2 exceeded its extra data allocation at the pilot scale. At SF 1 the extra data allocation exceeded the index savings. The SF 1-to-pilot combined allocation factors were 91.79, 88.53, and 83.91 for S0, S1 and S2.
+
+\begin{table}[!t]
+\caption{Targeted S1 excess and S0 JSON representation}
+\label{tab:redundancy}
+\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Metric & SF 0.01 & SF 1\\
+\midrule
+Excess headers & 45,175 & 4,501,215\\
+Excess non-key occurrences & 361,400 & 36,009,720\\
+Repeated canonical bytes & 4,339,540 & 441,468,668\\
+Serialized JSON bytes & 8,975,249 & 918,506,406\\
+Native JSON bytes & 10,238,749 & 1,044,530,706\\
+\bottomrule
+\end{tabular}
+\end{table}
+S2 removed the measured excess headers (Table~\ref{tab:redundancy}). Native JSON exceeded serialized UTF-8 by 14.08\% and 13.72\%, using serialized length as the denominator. These representation bytes, canonical repeated bytes, and allocated physical pages measure distinct quantities.
+
+\subsection{Query structure and latency}
+The 66 logical vectors give S0/S1/S2 totals of 42/42/51 relational joins, 25/12/6 derived relations, and 27/22/19 nested SELECT blocks. S0 also used 20 JSON expansions. These counts characterize different work even when relational join counts agree. Across 132 default physical plans, nine of 66 matched scale pairs changed an access relation, method, key, or preserved feature flag when cardinality-only changes were excluded.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{08-latency-sf1.pdf}\\[.3em]
+\includegraphics[width=\textwidth]{09-relative-latency.pdf}
+\caption{Successful SF 1 SELECT/fetch medians (top) and matched relative latency at both scales (bottom). S0 Q17 and Q20 each timed out in all three measured SF 1 repetitions, leaving no successful median or relative value (\(\times\)). Positive \(\log_2(\mathrm{design}/\mathrm{S2})\) means slower than S2, negative means faster, and zero denotes equal medians.}
+\label{fig:latency}
+\end{figure*}
+Of 396 measured attempts, 390 returned correct results and six timed out. Formal warm-ups separately yielded 130 correct results and two timeouts in 132 attempts. S0/S1/S2 fastest successful medians numbered 1/6/15 at SF 0.01, with 66/66 correct attempts each. At SF 1 the counts were 5/8/9, with 60/66, 66/66, and 66/66 correct respectively (Fig.~\ref{fig:latency}).
+
+Q6, which has zero relational joins in all designs, had SF 1 median latencies of 6.872, 2.314, and 1.793 s for S0/S1/S2. The S0 plan scans orders and expands JSON, while the other plans scan line-oriented relations. Q15 had medians of 13.403, 4.965, and 3.956 s at SF 1. The S0 plan contains two JSON table-function entries. All designs use the accepted create/query/drop view lifecycle, whose timing is recorded separately. For Q17 and Q20, the default S0 plans show dependent work and nested expansion, and the atomic variants use indexed line access. The plan shapes support possible explanations for the differences without isolating the cause of a timeout.
+
+\subsection{Single-client equal-work throughput}
+\begin{table}[!t]
+\caption{Formal throughput and complete-workload makespan}
+\label{tab:throughput}
+\centering
+\scriptsize
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+SF & Design & Median correct/s & Makespan range (s) & Timeouts\\
+\midrule
+0.01 & S0 & 2.10242 & 199.59--221.09 & 0\\
+0.01 & S1 & 31.70339 & 13.68--15.86 & 0\\
+0.01 & S2 & 32.04581 & 13.64--13.75 & 0\\
+1 & S0 & 0.008784 & 2,273.88--3,072.73 & 7\\
+1 & S1 & 0.106808 & 204.32--206.47 & 0\\
+1 & S2 & 0.053903 & 398.03--408.83 & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{11-throughput.pdf}
+\caption{Successful throughput across complete workloads. Error bars span the observed minimum and maximum across three repetitions. Symbols mark group medians and dots show individual runs. Both vertical axes are logarithmic.}
+\label{fig:throughput}
+\end{figure*}
+All 18 runs admitted and reconciled all 4,158 offered operations, with 4,151 correct completions and seven timeouts. Both Q17 and Q20 timed out in every SF 1 S0 run, and Q9 also timed out in the third. The three S0 runs at SF 1 completed 20/22, 20/22 and 19/22 correctly. All other runs had full correct completion. All 189 throughput Q15 lifecycles passed independent ownership and view-absence checks. Each pilot run offered 440 operations across 20 cycles, while each SF 1 run offered 22 operations across one cycle. The identical client count does not make the two offered workloads equal in size.
+
+Table~\ref{tab:throughput} and Fig.~\ref{fig:throughput} show similar pilot rates for S1 and S2, with overlapping observed ranges. At SF 1, S1's successful rate was 1.981 times S2 by ratio of group medians and 1.985 times by the median of matched repetition ratios. These summaries are computed separately on unrounded values.
+
+\section{Discussion}
+The targeted redundancy result follows from the schema dependency: each repeated S1 header represents a fact that S2 stores once. The allocation differences additionally reflect representation and schema-required indexes. Component accounting explains the S0/S2 ranking reversal, while differences in page utilization and encoding overhead within the data component were not isolated.
+
+At SF 1 S2 had more fastest query medians than S1, while S1 completed the offered workload in roughly half the time. A fastest-query count gives each query equal weight. Complete-workload makespan reflects differences in duration, overhead, and timeout exposure. For example, the measured SF 1 Q9 median was about 40.7 s on S1 versus 81.6 s on S2. S0's additional throughput Q9 timeout illustrates variability within one design. Timeouts add elapsed workload time and contribute no successful completion credit.
+
+At SF 1, S1 and S2 are nondominated among the evaluated designs. S1 attained the highest group-median correct rate, and S2 used the fewest bytes. S2 dominates S0 on both metrics: 1,608,531,968 versus 1,660,239,872 allocated bytes and 0.053903 versus 0.008784 correct operations/s. This comparison describes the observed single-client conditions and group medians.
+
+\section{Threats to Validity}
+\emph{Construct:} Allocation is engine metadata, and canonical redundant bytes depend on the encoding and dependency model. Logical operation counts and optimizer estimates describe distinct aspects of query work. The targeted result does not cover all possible dependencies or repeated values.
+
+\emph{Internal:} Equivalent facts, query semantics and settings are controlled within scale. Required index and encoding differences are part of each design. Cache state was naturally warmed, and throughput used no dedicated warm-up. Offline evidence checks and a synthetic exporter test overlapped one-client measurement, with unisolated timing effects.
+
+\emph{External:} The experiment uses one Windows host, one MySQL version, two scale factors, and one client. Workloads are read-only and TPC-H-derived. The equal-work methodology differs from the reference fixed-duration workload. No concurrent throughput, energy, write performance, or formal optimizer sensitivity was measured. SF 10 was deferred because of capacity and recovery uncertainty.
+
+\emph{Conclusion:} Three repetitions support descriptive ranges. Successful-only latency summaries must be read alongside timeout counts. The two scales have different query parameters and cycle counts, limiting cross-scale inference. The study provides no basis for a general scaling law or a universal normalization ranking.
+
+\section{Conclusion and Future Work}
+Decomposing flattened line items removed targeted header repetition and lowered allocation at both tested scales. The storage ranking between nested and decomposed designs changed with scale. At SF 1 the flattened representation completed more correct analytical operations per second than the decomposed design. Together, these observations support evaluating storage, repeated facts, query structure, and complete-workload performance as separate design outcomes. Larger scales, concurrent workloads, and optimizer sensitivity remain future work.
+
+\begin{thebibliography}{00}
+\bibitem{taipalus} T. Taipalus, \emph{On the effects of logical database design on database size, query complexity, query performance, and energy consumption}, arXiv:2501.07449v1, Jan. 2025. [Online]. Available: \url{https://arxiv.org/abs/2501.07449v1}
+\bibitem{tpch} Transaction Processing Performance Council, \emph{TPC Benchmark H (Decision Support) Standard Specification}, rev. 3.0.1, Apr. 28, 2022. [Online]. Available: \url{https://www.tpc.org/tpc_documents_current_versions/pdf/tpc-h_v3.0.1.pdf}
+\end{thebibliography}
+\end{document}
