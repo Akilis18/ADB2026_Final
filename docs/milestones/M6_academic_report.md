@@ -53,3 +53,71 @@ pending. No page limit was assumed.
 The [claim audit](../../analysis/m6/paper/claim_audit.md) and
 [reproduction guide and M6-C handoff](../../analysis/m6/paper/README.md)
 accompany the report. M6-C awaits owner review.
+
+## Detailed schema revision
+
+Revised on `feat/m5-formal-experiments` from
+`0105fffdf33647761ede48e87322823e8f253ec6`, with the previous
+five-page PDF and original schema drawings retained. The revised
+PDF is `build/m6b/schema-revision/report.pdf` (eight pages,
+SHA-256 `c3abd8861f4767afc951245cd960602c28196e1a87ef7ea793bc5964a1906339`).
+The three supplemental PNGs, vector PDFs and combined diagram
+PDF are in `build/m6b/schema-figures/`. The
+[schema figure manifest](../../analysis/m6/schema_figure_manifest.json)
+records the exact DDL, generator and output hashes. A second
+generation reproduced all three PDF/PNG pairs and the combined
+PDF byte for byte. The PDFs have vector paths and selectable
+labels. The [build instructions](../../analysis/m6/paper/README.md)
+cover regeneration and separate compilation.
+
+| Design | Relations | Top-level columns | PK constraints | FK constraints |
+| --- | ---: | ---: | ---: | ---: |
+| S0 | 7 | 46 | 7 | 6 |
+| S1 | 8 | 69 | 8 | 8 |
+| S2 | 8 | 61 | 8 | 8 |
+
+Compared all labels and declared edges to the three DDLs.
+No schema discrepancy was found. The revised pictures mark
+composite key order explicitly and highlight the changed columns.
+Figures 1–4 show the original conceptual transformation and
+the detailed schemas. Figures 5–7 retain storage, latency
+(two accepted panels), and throughput. Tables I–V give
+schema characteristics, configuration, allocation, redundancy/JSON,
+and throughput. Section III distinguishes construction provenance,
+normal-form reasoning, residual handling, binary losslessness
+and empirical validation. Sections IV–VII link the existing
+measurements to the observed structures and constraint coverage.
+The [claim audit](../../analysis/m6/paper/claim_audit.md) records the
+comparison. S1 had zero residual orders at both scales.
+
+| PDF page | Visual review |
+| --- | --- |
+| 1 | Title, placeholder, references in text and structural table |
+| 2 | Conceptual transformation, S0 labels, FD equation and caption |
+| 3 | S1 fields and key markers, lossless argument and configuration table |
+| 4 | S2 composite markers, allocation definitions and results transition |
+| 5 | Exact allocation table, unchanged storage chart and redundancy table |
+| 6 | Latency heatmaps and timeout legend, throughput table |
+| 7 | Throughput ranges, discussion, threats and conclusion |
+| 8 | Conclusion continuation and references, with unused white space |
+
+Tectonic 0.17.0 compiled successfully. Checked embedded fonts,
+captions, equations and reference text. There were no unresolved
+references, overfull boxes or clipped content. Fontconfig and
+underfull spacing diagnostics remain nonblocking.
+
+The available 15-slide Copilot prompt agrees on representations,
+findings and interpretation. The described 19-slide presentation
+and English speech were unavailable locally. Both were left
+untouched. The owner supplied a candidate roster. Confirm
+official English names and author order, affiliation and contact
+details, whether Chinese names or student IDs are allowed, and
+the final-report page limit and submission rules. No rubric or
+page limit was verified. The title-page author placeholder remains.
+
+- [x] Full schema figures, DDL audit, manuscript and provenance verified.
+- [x] All 147 tests, dependency consistency, historical export reproduction,
+  all three closure hashes, all 49 publication hashes, vendor and binaries
+  verified. Experimental gates are closed.
+- [x] Original paper, publication figures, SQL and accepted results preserved.
+- [ ] Owner review and metadata confirmation before submission.

@@ -1,0 +1,30 @@
+{
+  "s0": {
+    "ddl": "sql/variants/s0/schema.sql",
+    "ddl_sha256": "69515ea93a79143ddfaf1502ed1a7dd9d85314ca28fc3199c0e79d1892604f6b",
+    "figures": {
+      "s0-schema.pdf": "536f02cdfafb1cc021777ca6dbbd4b939183d96b5a114248f69489e0c83ae943",
+      "s0-schema.png": "7b04ca2f5115cd543c844ca6f30572b7fa42e494edc32b2f7d4720c7c6a89ca4"
+    }
+  },
+  "s1": {
+    "ddl": "sql/variants/s1/schema.sql",
+    "ddl_sha256": "1f772586f2dec0a46e5d17a724bf864a5f9d3084e7fad2468b44becdcdce5e3b",
+    "figures": {
+      "s1-schema.pdf": "9ae92d33e4360beba97a98494b27fd37517c9ade425db200c163a136ef7c3627",
+      "s1-schema.png": "a32706eb8e89662c7c59119f5014860993e6bb73688ed4a1aa0da05a08c8ae0c"
+    }
+  },
+  "s2": {
+    "ddl": "sql/original/schema.sql",
+    "ddl_sha256": "ec17896830c4a14960b39fd120d88aa06e74babe4fbb1e95a3e7133142ec14a1",
+    "figures": {
+      "s2-schema.pdf": "58d47a228a006bde15a6d3d13a9126a35e4be0a7460bfae326d9f620f10205a9",
+      "s2-schema.png": "2d987b65e292f35caff228098b6b201522246a5e65335d9ffd71579c70b4f0eb"
+    }
+  },
+  "combined_pdf_sha256": "95f5eb31777d2db18993efbbc72489bf1cdf558d2555fdadd83a19834d9eaa0f",
+  "generator_sha256": "a133e1695d7ad82afcda3de49a02f166ecbee2c3daf7e0036f361b085f0879a8",
+  "command": "python analysis/m6/render_schema_diagrams.py build/m6b/schema-figures",
+  "verification": "PASS: matched DDL inventory, ordered keys, selectable labels and vector paths; visually inspected in the compiled paper."
+}

@@ -8,7 +8,8 @@
     ItalicFont=texgyretermes-italic.otf,
     BoldItalicFont=texgyretermes-bolditalic.otf]
 \fi
-\graphicspath{{build/m6/paper-figures/}{../../../build/m6/paper-figures/}}
+\graphicspath{{build/m6/paper-figures/}{../../../build/m6/paper-figures/}
+              {build/m6b/schema-figures/}{../../../build/m6b/schema-figures/}}
 \title{The Impact of Database Normalization on Storage Efficiency and Data Redundancy}
 \author{\IEEEauthorblockN{Author details pending confirmation}
 \IEEEauthorblockA{Advanced Database course project}}
@@ -35,13 +36,69 @@ We retain that comparative motivation and adapt the dataset, engine, schema and 
 \section{Schema Design and Normalization}
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{01-schema.pdf}
+\includegraphics[width=.9\textwidth]{01-schema.pdf}
 \caption{Representations of the order and line facts. An order without lines retains its header in each design.}
 \label{fig:schema}
 \end{figure*}
-Fig.~\ref{fig:schema} shows the changing portion of the schema. S0 stores one header and a typed JSON line array per order. S1 stores one atomic row per line with the associated header, with a residual-order table for orders without lines. S2 stores one header per order and a separate line relation keyed by order and line number. Six shared entity and lookup tables retain their facts in every design.
+\subsection{Common Relations and Design Overview}
+Fig.~\ref{fig:schema} shows the conceptual progression from S0 through S2. S2 corresponds to the original TPC-H-derived relational design. We constructed S0 and S1 from those canonical facts. All three designs retain \texttt{REGION}, \texttt{NATION}, \texttt{CUSTOMER}, \texttt{SUPPLIER}, \texttt{PART}, and \texttt{PARTSUPP}. The experiment varies how order headers and line items are represented. Table~\ref{tab:designs} gives structural counts, which describe the layouts without quantifying information content or normalization quality.
 
-The order key determines eight non-key header fields. In S1 that key is a proper subset of the flattened line key, so this partial dependency explains the repeated header facts. S2 separates the two levels of facts. Ordered canonical hashes verified that all designs reconstruct the original relations, including orders without lines and customers without orders. The approved dependency model supplies no separate fourth-normal-form contrast. Declared keys and schema-required supporting indexes were retained, with no workload-specific additions during measurement.
+\begin{table}[!t]
+\caption{Implemented schema characteristics}
+\label{tab:designs}
+\centering
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Property & S0 & S1 & S2\\
+\midrule
+Relations & 7 & 8 & 8\\
+Top-level columns & 46 & 69 & 61\\
+Declared primary keys & 7 & 8 & 8\\
+Declared foreign keys & 6 & 8 & 8\\
+JSON line collection & Yes & No & No\\
+Targeted repeated headers & No & Yes & No\\
+Qualified normal form & NFNF & 1NF & BCNF\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Nested Representation (S0)}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{s0-schema.pdf}
+\caption{Detailed S0 schema. Seven relations and six declared foreign keys. The JSON array stores nested line facts.}
+\label{fig:s0}
+\end{figure*}
+\texttt{NESTED\_ORDERS} replaces the original order and line relations (Fig.~\ref{fig:s0}). Its primary key is the order key, and its customer key references \texttt{CUSTOMER}. Each row retains the original header and a non-null JSON line array. An order without lines uses an empty array. The NFNF classification treats the array as a repeating group of distinct line facts under this model. The array column has a shape check, while line-local uniqueness and references for its members are covered by the transformation and validation contract.
+
+\subsection{Atomic Flattened Representation (S1)}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{s1-schema.pdf}
+\caption{Detailed S1 schema. Eight relations and eight declared foreign keys. Shaded fields in \texttt{WIDE\_LINEITEM} are the repeated header attributes.}
+\label{fig:s1}
+\end{figure*}
+\texttt{WIDE\_LINEITEM} contains the original 16 line attributes and eight non-key header attributes (Fig.~\ref{fig:s1}). Write it as \(R_{\mathrm{wide}}(O,L,H,D)\), with order key \(O\), line number \(L\), header attributes \(H\), and the remaining line attributes \(D\). The candidate and declared primary key is \(K=\{O,L\}\). Under the adopted dependency model,
+\[
+O\to H,\qquad OL\to D.
+\]
+The order key is a proper subset of \(K\), so the non-prime header fields depend on part of the key. The atomic wide relation satisfies 1NF and violates 2NF under this model. The fields in \(H\) are \texttt{o\_custkey}, \texttt{o\_orderstatus}, \texttt{o\_totalprice}, \texttt{o\_orderdate}, \texttt{o\_orderpriority}, \texttt{o\_clerk}, \texttt{o\_shippriority}, and \texttt{o\_comment}. The shared order key is already stored as \texttt{l\_orderkey}.
+
+\texttt{RESIDUAL\_ORDERS} has the original nine order columns and preserves only headers for orders without lines. Both S1 tables reference \texttt{CUSTOMER}, and the wide table retains the composite part--supplier foreign key. Agreement among copies of the same header and disjointness of wide and residual order keys are transformation conditions checked separately. Both evaluated populations had zero residual orders. The residual table preserves the contract for data containing orders without lines.
+
+\subsection{Decomposed Relational Representation (S2)}
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{s2-schema.pdf}
+\caption{Detailed S2 schema. Eight relations and eight declared foreign keys. \texttt{ORDERS} stores one header per order, and \texttt{LINEITEM} stores the line-specific facts.}
+\label{fig:s2}
+\end{figure*}
+S2 separates \(\mathrm{ORDERS}(O,H)\), keyed by \(O\), from \(\mathrm{LINEITEM}(O,L,D)\), keyed by \(OL\) (Fig.~\ref{fig:s2}). The line references its order by \(O\). The ordered columns \texttt{(l\_partkey, l\_suppkey)} reference \texttt{PARTSUPP(ps\_partkey, ps\_suppkey)} as one composite constraint. Each order header is stored once, removing the targeted partial dependency from the line relation. S2 satisfies BCNF, hence 3NF and 2NF, under the adopted business-key FD model. Within this scope, no independently justified nontrivial multivalued dependency with a non-superkey determinant motivated a distinct 4NF decomposition.
+
+\subsection{Information Equivalence and Integrity Conditions}
+For the wide relation, let \(R_1=\{O\}\cup H\) and \(R_2=\{O,L\}\cup D\). The intersection is \(\{O\}\). Since \(O\to H\), it determines \(R_1\), so the binary decomposition of the flattened line relation is lossless with respect to that dependency. The decomposed relations retain the targeted dependencies \(O\to H\) and \(OL\to D\) locally. Orders without lines are handled separately: S0 preserves them through empty arrays, S1 through residual headers, and S2 through \texttt{ORDERS}.
+
+Canonical verification expanded S0 arrays, recovered consistent unique S1 headers and combined them with residual orders, and used S2 directly. Ordered canonical hashes matched the original relations in the evaluated populations, preserving customers without orders. Exact typed comparisons verified the tested analytical results. These empirical checks complement the lossless-join argument. The equivalence applies to the accepted transformation contracts and validated populations. In particular, S0's JSON members lack the declared line-level relational PK/FK enforcement of S2.
 
 \section{Experimental Methodology}
 \begin{table}[!b]
@@ -65,7 +122,7 @@ Throughput cycles & 20 at SF 0.01; one at SF 1\\
 \bottomrule
 \end{tabular}
 \end{table}
-DBGEN and QGEN supplied the data and query inputs \cite{tpch}. At SF 1 the reference schema was qualified using supplied answers and default parameters. Typed result equivalence was verified across each set of schema variants with matching scale-specific parameters. Formal workloads used the accepted scale-specific parameter sets and schedules. Table~\ref{tab:configuration} summarizes the conditions.
+DBGEN and QGEN supplied the data and query inputs \cite{tpch}. At SF 1 the reference schema was qualified using supplied answers and default parameters. Typed result equivalence was verified across each set of schema variants with matching scale-specific parameters. The experiment compares complete implemented representations and their query formulations, including their respective physical encodings and directly enforced constraints. Declared keys and schema-required supporting indexes were retained, with no workload-specific additions during measurement. Formal workloads used the accepted scale-specific parameter sets and schedules. Table~\ref{tab:configuration} summarizes the conditions.
 
 Combined physical allocation sums clustered/data and secondary-index allocations from InnoDB metadata. Internal free bytes are reported separately. Transition percentages divide the allocation difference by the starting design's allocation. Project figures use MiB ($2^{20}$ bytes); MB and GB denote $10^6$ and $10^9$ bytes. The raw storage tables retain exact bytes and the cited IMDb values retain their reported GB units.
 
@@ -118,10 +175,10 @@ Native JSON bytes & 10,238,749 & 1,044,530,706\\
 \bottomrule
 \end{tabular}
 \end{table}
-S2 removed the measured excess headers (Table~\ref{tab:redundancy}). Native JSON exceeded serialized UTF-8 by 14.08\% and 13.72\%, using serialized length as the denominator. These representation bytes, canonical repeated bytes, and allocated physical pages measure distinct quantities.
+The eight highlighted header fields in Fig.~\ref{fig:s1} account for the non-key occurrences in Table~\ref{tab:redundancy}. S2 removed those measured excess copies. Native JSON exceeded serialized UTF-8 by 14.08\% and 13.72\%, using serialized length as the denominator. These representation bytes, canonical repeated bytes, and allocated physical pages measure distinct quantities.
 
 \subsection{Query structure and latency}
-The 66 logical vectors give S0/S1/S2 totals of 42/42/51 relational joins, 25/12/6 derived relations, and 27/22/19 nested SELECT blocks. S0 also used 20 JSON expansions. These counts characterize different work even when relational join counts agree. Across 132 default physical plans, nine of 66 matched scale pairs changed an access relation, method, key, or preserved feature flag when cardinality-only changes were excluded.
+The 66 logical vectors give S0/S1/S2 totals of 42/42/51 relational joins, 25/12/6 derived relations, and 27/22/19 nested SELECT blocks. S0 used 20 JSON expansions to expose nested lines (Fig.~\ref{fig:s0}). S1 reconstructs order headers through deduplication and the residual path where applicable (Fig.~\ref{fig:s1}). S2 uses order--line joins where a query requires both levels (Fig.~\ref{fig:s2}). These counts characterize different work even when relational join counts agree. Across 132 default physical plans, nine of 66 matched scale pairs changed an access relation, method, key, or preserved feature flag when cardinality-only changes were excluded.
 
 \begin{figure*}[!t]
 \centering
@@ -155,7 +212,7 @@ SF & Design & Median correct/s & Makespan range (s) & Timeouts\\
 \end{table}
 \begin{figure*}[!t]
 \centering
-\includegraphics[width=\textwidth]{11-throughput.pdf}
+\includegraphics[width=.84\textwidth]{11-throughput.pdf}
 \caption{Successful throughput across complete workloads. Error bars span the observed minimum and maximum across three repetitions. Symbols mark group medians and dots show individual runs. Both vertical axes are logarithmic.}
 \label{fig:throughput}
 \end{figure*}
@@ -164,7 +221,7 @@ All 18 runs admitted and reconciled all 4,158 offered operations, with 4,151 cor
 Table~\ref{tab:throughput} and Fig.~\ref{fig:throughput} show similar pilot rates for S1 and S2, with overlapping observed ranges. At SF 1, S1's successful rate was 1.981 times S2 by ratio of group medians and 1.985 times by the median of matched repetition ratios. These summaries are computed separately on unrounded values.
 
 \section{Discussion}
-The targeted redundancy result follows from the schema dependency: each repeated S1 header represents a fact that S2 stores once. The allocation differences additionally reflect representation and schema-required indexes. Component accounting explains the S0/S2 ranking reversal, while differences in page utilization and encoding overhead within the data component were not isolated.
+The targeted redundancy result follows from the schema dependency: each repeated S1 header represents a fact that S2 stores once. S0 also avoids those copies by nesting line facts, with a different encoding and retrieval path. The allocation differences additionally reflect representation and schema-required indexes. Component accounting explains the S0/S2 ranking reversal, while differences in page utilization and encoding overhead within the data component were not isolated.
 
 At SF 1 S2 had more fastest query medians than S1, while S1 completed the offered workload in roughly half the time. A fastest-query count gives each query equal weight. Complete-workload makespan reflects differences in duration, overhead, and timeout exposure. For example, the measured SF 1 Q9 median was about 40.7 s on S1 versus 81.6 s on S2. S0's additional throughput Q9 timeout illustrates variability within one design. Timeouts add elapsed workload time and contribute no successful completion credit.
 
@@ -173,7 +230,7 @@ At SF 1, S1 and S2 are nondominated among the evaluated designs. S1 attained the
 \section{Threats to Validity}
 \emph{Construct:} Allocation is engine metadata, and canonical redundant bytes depend on the encoding and dependency model. Logical operation counts and optimizer estimates describe distinct aspects of query work. The targeted result does not cover all possible dependencies or repeated values.
 
-\emph{Internal:} Equivalent facts, query semantics and settings are controlled within scale. Required index and encoding differences are part of each design. Cache state was naturally warmed, and throughput used no dedicated warm-up. Offline evidence checks and a synthetic exporter test overlapped one-client measurement, with unisolated timing effects.
+\emph{Internal:} Equivalent facts, query semantics and settings are controlled within scale. Required index and encoding differences are part of each design. The directly enforced constraints differ, including line-level constraints on relational rows versus JSON members. The measured comparisons do not isolate an effect of that difference. Cache state was naturally warmed, and throughput used no dedicated warm-up. Offline evidence checks and a synthetic exporter test overlapped one-client measurement, with unisolated timing effects.
 
 \emph{External:} The experiment uses one Windows host, one MySQL version, two scale factors, and one client. Workloads are read-only and TPC-H-derived. The equal-work methodology differs from the reference fixed-duration workload. No concurrent throughput, energy, write performance, or formal optimizer sensitivity was measured. SF 10 was deferred because of capacity and recovery uncertainty.
 

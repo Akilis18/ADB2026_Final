@@ -21,6 +21,44 @@ links the exact input reports, journals, manifests and execution identities.
 
 ## Publication requirements
 
+### Detailed schema revision
+
+Checked all seven/eight/eight relations, 46/69/61 top-level
+columns, seven/eight/eight primary keys and six/eight/eight foreign
+keys against the accepted DDL. REGION, NATION, CUSTOMER, SUPPLIER,
+PART, and PARTSUPP are common relations. PK and FK ordinal labels
+show composite membership without counting each column as a
+constraint. Every PDF includes the original table and attribute
+labels as selectable text. See the [DDL and output fingerprints](../schema_figure_manifest.json).
+
+- **S0:** NESTED_ORDERS preserves ORDERS' nine columns and adds the
+  JSON array. The order PK and customer FK remain declared. No
+  line-level SQL PK or PARTSUPP FK is drawn for JSON members.
+- **S1:** WIDE_LINEITEM retains all 16 LINEITEM attributes plus
+  o_custkey, o_orderstatus, o_totalprice, o_orderdate,
+  o_orderpriority, o_clerk, o_shippriority and o_comment. Its PK is
+  ordered (l_orderkey, l_linenumber). It references CUSTOMER and the
+  ordered PARTSUPP key. RESIDUAL_ORDERS retains ORDERS' nine fields
+  and its own customer reference. Both accepted populations had
+  zero residual rows. Copy agreement and disjointness are validated
+  transformation conditions.
+- **S2:** ORDERS is keyed by o_orderkey. LINEITEM's ordered PK is
+  (l_orderkey, l_linenumber). It references ORDERS and has one
+  composite FK on (l_partkey, l_suppkey) to (ps_partkey, ps_suppkey).
+  S2 satisfies BCNF under Model K. The adopted scope established
+  no separate 4NF decomposition.
+- **Proof and empirical checks:** O determines the header, so the
+  common attribute O makes the wide-relation projection lossless.
+  The projections retain O→H and OL→D locally. Orders without lines
+  receive separate preservation. Canonical population verification
+  and typed result equality complement the FD argument. Declared
+  integrity coverage varies by representation.
+
+The earlier experimental values, result figures and aggregation
+methods are unchanged. The original draft's unqualified reference
+to verified orders without lines was clarified: the contract handles
+them, while the accepted populations had zero residual orders.
+
 - The included figures are the accepted schema transformation, physical
   allocation, SF 1 latency, S2-relative latency, and successful throughput
   outputs. The dense latency panels use full-width placement.
@@ -50,3 +88,8 @@ page limit was available in the workspace. Legal author names, order,
 affiliations, institution, course section and approved contact details
 remain unconfirmed. The PDF marks author details as pending. Git author
 metadata was not used as a substitute for manuscript authorship.
+
+The owner supplied a five-person candidate roster for this revision.
+Official English spellings, final order, affiliations, and any course
+permission to print Chinese names or student IDs were unavailable.
+Confirm each with the owner before replacing the placeholder.
