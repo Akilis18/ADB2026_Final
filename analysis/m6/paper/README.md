@@ -11,8 +11,8 @@ inspection previews remain under ignored `build/m6b/`.
 & .venv/Scripts/python.exe analysis/m6/paper/verify.py
 $env:MPLCONFIGDIR = Join-Path (Get-Location) 'build/m6/mpl-cache'
 & .venv/Scripts/python.exe analysis/m6/render_schema_diagrams.py build/m6b/schema-figures
-New-Item -ItemType Directory -Force build/m6b/schema-revision | Out-Null
-& .\build\m6b\toolchain\tectonic.exe --keep-logs --outdir build/m6b/schema-revision analysis/m6/paper/report.tex
+New-Item -ItemType Directory -Force build/m6b/final-revision | Out-Null
+& .\build\m6b\toolchain\tectonic.exe --keep-logs --outdir build/m6b/final-revision analysis/m6/paper/report.tex
 ```
 
 The compiler is a portable Tectonic executable stored locally in
@@ -23,7 +23,9 @@ existing checked schema outputs at the expected path. The
 [schema figure manifest](../schema_figure_manifest.json) pins the
 accepted DDL and rendered files. The original accepted five-page PDF
 remains at `build/m6b/paper/report.pdf`; the revised PDF is under
-`build/m6b/schema-revision/`.
+`build/m6b/final-revision/`. The prior schema-integration build
+remains at `build/m6b/schema-revision/report.pdf`.
+See the [reference verification record](reference_verification.md).
 
 The first run may retrieve the TeX package bundle. The source uses
 the IEEEtran conference class. Use the [M6-A reproduction

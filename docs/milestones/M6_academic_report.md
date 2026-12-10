@@ -121,3 +121,55 @@ page limit was verified. The title-page author placeholder remains.
   verified. Experimental gates are closed.
 - [x] Original paper, publication figures, SQL and accepted results preserved.
 - [ ] Owner review and metadata confirmation before submission.
+
+## Final bibliography revision
+
+Started from `1500151cb9d773f844cabdc21aba4694797321b5` on
+`feat/m5-formal-experiments`. The three verified schema drawings,
+SQL sources and 49 accepted publication artifacts retain their
+fingerprints. This revision adds the six-source IEEE bibliography,
+organizes related work around relational organization, denormalization
+and empirical comparison, and cites exact MySQL 9.3 manual sections.
+The [reference verification record](../../analysis/m6/paper/reference_verification.md)
+documents the accessible full-text copies, DOI limitations and Oracle
+HTML redirect. Title, abstract and experimental results are unchanged.
+
+The final eight-page PDF is `build/m6b/final-revision/report.pdf`,
+SHA-256 `d24a832c302179bd95d1ff7f1dbb38b1f4e87d782ba3cf6354dffb3d3989a4fc`.
+Tectonic 0.17.0 compiled it. All six citations resolve in first-use
+order. Inspection found no clipping or overlapping content.
+Fonts are embedded. The log has no overfull boxes, missing
+characters, or unresolved citations or cross-references. Fontconfig,
+initial IEEEtran font substitution and underfull diagnostics remain.
+
+| Page | Final visual review |
+| --- | --- |
+| 1 | Title, author placeholder, abstract, reference comparison and related work |
+| 2 | Conceptual transformation, structural table and wide-relation dependency equation |
+| 3 | Full-width S0 diagram, reconstruction proof, methodology and configuration |
+| 4 | Full-width S1 diagram, measurements and redundancy discussion |
+| 5 | Full-width S2 diagram, storage and redundancy tables and latency coverage |
+| 6 | Storage figure, throughput table, discussion and threats |
+| 7 | Full-width latency charts, timeout caption and validity limitations |
+| 8 | Throughput plot, conclusion and six bibliography entries, with some unused space |
+
+Figures 1–7 are the transformation overview, S0, S1, S2, storage,
+the two-panel latency figure group, and throughput. Tables I–VI
+are the reference adaptation, schema characteristics, configuration,
+allocation, redundancy/JSON and throughput.
+
+The available Copilot prompt was checked against the paper's
+terminology, numbers, result qualifications and scoped conclusions.
+`ADB_Final(2).pdf` and `ADB_Oral_Speech_EN_Updated.docx` were
+not found in the workspace or attachment inventory. Direct review
+of those versions remains pending. Author metadata and course
+constraints remain unconfirmed, as documented above.
+
+- [x] Six references verified and cited with source-access limits documented.
+- [x] Detailed diagrams, ordered keys, equations, layout, and provenance verified.
+- [x] 147 offline tests, dependency consistency, 484 retained fingerprints,
+  vendor and executable hashes, and historical exporter reproduction passed.
+- [x] Three closure files and all 49 original publication outputs passed
+  fingerprint verification. Experimental gates remain closed.
+- [ ] Owner review, presentation/speech comparison when available, and
+  metadata confirmation before final submission.

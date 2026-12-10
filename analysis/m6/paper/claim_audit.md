@@ -76,11 +76,12 @@ them, while the accepted populations had zero residual orders.
 
 ## Bibliographic and submission metadata
 
-The references are Toni Taipalus, arXiv:2501.07449v1, January 2025 (arXiv
-submission on 13 January UTC, title page dated 14 January), and the
-Transaction Processing Performance Council corporate-authored TPC-H
-Standard Specification revision 3.0.1, 28 April 2022. Both entries were
-checked against the retained PDFs and versioned source records.
+The [reference verification record](reference_verification.md) documents
+all six sources and the claims they support. Relational data independence
+comes from Codd; workload-dependent denormalization analysis from Sanders
+and Shin; MVDs and 4NF from Fagin; the comparative method from Taipalus v1;
+workload provenance from TPC-H 3.0.1; and engine semantics from Oracle's
+archived MySQL 9.3 manual. These citations introduce no new measurements.
 
 The project establishes the Advanced Database course context and the
 owner has requested IEEE conference format. No course rubric or explicit

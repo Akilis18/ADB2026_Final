@@ -1,6 +1,7 @@
 \documentclass[conference]{IEEEtran}
 \usepackage{cite,graphicx,booktabs,amsmath,url,flushend}
 \usepackage{iftex}
+\setcounter{dbltopnumber}{1}
 \ifXeTeX
   \usepackage{fontspec}
   \setmainfont{texgyretermes-regular.otf}[
@@ -24,14 +25,43 @@ Database normalization, data redundancy, storage allocation, TPC-H, analytical w
 \end{IEEEkeywords}
 
 \section{Introduction}
+Codd's relational model separates logical data organization from physical representation \cite[Sec.~1]{codd1970relational}. Equivalent facts can occupy different amounts of storage and require different access paths.
+
 An order header describes the order as a whole, while individual lines describe the items within it. Flattening both levels into a line-oriented table repeats the header. Decomposition retains the header once, with a key linking it to its lines. Nesting also retains one header, but stores the lines as a collection. These three alternatives preserve the same facts while changing their storage footprint and how queries retrieve them.
 
 Our primary questions are how normalization affects physical allocation (RQ1) and targeted logical redundancy (RQ2). We additionally examine query structure and default execution plans (RQ3), single-client query latency (RQ4), and single-client complete-workload throughput (RQ5). RQ6 asks how these comparisons change between SF 0.01 and SF 1. We distinguish observed trade-offs from mechanisms established by dependencies and from possible causes of performance differences.
 
 \section{Related Work}
-Taipalus studied four logical designs using an IMDb extract in PostgreSQL 16.1, seven read queries, and 48 clients across three one-hour tests per design \cite{taipalus}. The indexed footprint fell from 27.1 GB in the reported 1NF design to 24.3 GB in the 2NF design, then rose to 26.0 GB in the final design (Fig.~2 of \cite{taipalus}). Throughput increased substantially from 1NF to 2NF and differed little between the two higher-normalization stages. The study motivates examining storage and performance separately.
+\subsection{Relational Data Organization}
+Codd identifies ordering, indexing, and access-path dependencies as obstacles to data independence \cite[Sec.~1.2]{codd1970relational}. Canonical relations give this study a logical basis for comparing physically different layouts.
 
-We retain that comparative motivation and adapt the dataset, engine, schema and index policy, workload, and timing protocol. Our study adds dependency-targeted redundancy counts and compares equivalent results over 22 analytical query identities with one client. The TPC-H specification supplies the relation definitions, workload semantics, generation rules, and qualification basis \cite{tpch}. Taipalus's fixed-duration transaction rates and our complete-workload rates describe different workloads and client conditions. This course study uses TPC-H-derived workloads and reports no official TPC-H score.
+\subsection{Normalization and Performance}
+Sanders and Shin used relational algebra and query trees to examine denormalization choices in the context of application requirements \cite{sanders2001denormalization}. Their analysis motivates measuring trade-offs for a specified workload. Fagin extends dependency analysis to multivalued dependencies and defines 4NF, a stronger condition than BCNF \cite[Secs.~2 and 3]{fagin1977multivalued}.
+
+\subsection{Empirical Normalization Evaluation}
+Taipalus studied a non-first-normal-form baseline and three normalized designs using an IMDb extract in PostgreSQL 16.1, seven read queries, and 48 clients across three one-hour tests per design \cite{taipalus2025logical}. The indexed footprint fell from 27.1 GB in the reported 1NF design to 24.3 GB in the 2NF design, then rose to 26.0 GB in the final design (Fig.~2 of \cite{taipalus2025logical}). Throughput increased substantially from 1NF to 2NF and differed little between the two higher-normalization stages. Taipalus measured database size, query complexity, throughput, and energy \cite[Secs.~3--4]{taipalus2025logical}.
+
+We retain that comparative motivation and adapt the dataset, engine, schema and index policy, workload, and timing protocol. Our study adds dependency-targeted redundancy counts and compares equivalent results over 22 analytical query identities with one client. The TPC-H specification supplies the relation definitions, workload semantics, generation rules, and qualification basis \cite{tpc2022tpch}. Table~\ref{tab:adaptation} summarizes the methodological adaptation. Taipalus's fixed-duration transaction rates and our complete-workload rates describe different workloads and client conditions. This course study uses TPC-H-derived workloads and reports no official TPC-H score.
+
+\begin{table}[!t]
+\caption{Reference methodology and project adaptation}
+\label{tab:adaptation}
+\centering
+\footnotesize
+\begin{tabular}{@{}lp{.28\columnwidth}p{.32\columnwidth}@{}}
+\toprule
+Dimension & Taipalus & This study\\
+\midrule
+Dataset & IMDb & TPC-H-derived\\
+Engine & PostgreSQL & MySQL\\
+Designs & NFNF, 1NF, 2NF, 4NF & S0, S1, S2\\
+Queries & 7 & 22\\
+Active clients & 48 & 1\\
+Throughput & Fixed duration & Complete offered workload\\
+Energy & Measured & Outside scope\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Schema Design and Normalization}
 \begin{figure*}[!t]
@@ -63,7 +93,7 @@ Qualified normal form & NFNF & 1NF & BCNF\\
 \end{table}
 
 \subsection{Nested Representation (S0)}
-\begin{figure*}[!t]
+\begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{s0-schema.pdf}
 \caption{Detailed S0 schema. Seven relations and six declared foreign keys. The JSON array stores nested line facts.}
@@ -72,7 +102,7 @@ Qualified normal form & NFNF & 1NF & BCNF\\
 \texttt{NESTED\_ORDERS} replaces the original order and line relations (Fig.~\ref{fig:s0}). Its primary key is the order key, and its customer key references \texttt{CUSTOMER}. Each row retains the original header and a non-null JSON line array. An order without lines uses an empty array. The NFNF classification treats the array as a repeating group of distinct line facts under this model. The array column has a shape check, while line-local uniqueness and references for its members are covered by the transformation and validation contract.
 
 \subsection{Atomic Flattened Representation (S1)}
-\begin{figure*}[!t]
+\begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{s1-schema.pdf}
 \caption{Detailed S1 schema. Eight relations and eight declared foreign keys. Shaded fields in \texttt{WIDE\_LINEITEM} are the repeated header attributes.}
@@ -87,13 +117,13 @@ The order key is a proper subset of \(K\), so the non-prime header fields depend
 \texttt{RESIDUAL\_ORDERS} has the original nine order columns and preserves only headers for orders without lines. Both S1 tables reference \texttt{CUSTOMER}, and the wide table retains the composite part--supplier foreign key. Agreement among copies of the same header and disjointness of wide and residual order keys are transformation conditions checked separately. Both evaluated populations had zero residual orders. The residual table preserves the contract for data containing orders without lines.
 
 \subsection{Decomposed Relational Representation (S2)}
-\begin{figure*}[!t]
+\begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{s2-schema.pdf}
 \caption{Detailed S2 schema. Eight relations and eight declared foreign keys. \texttt{ORDERS} stores one header per order, and \texttt{LINEITEM} stores the line-specific facts.}
 \label{fig:s2}
 \end{figure*}
-S2 separates \(\mathrm{ORDERS}(O,H)\), keyed by \(O\), from \(\mathrm{LINEITEM}(O,L,D)\), keyed by \(OL\) (Fig.~\ref{fig:s2}). The line references its order by \(O\). The ordered columns \texttt{(l\_partkey, l\_suppkey)} reference \texttt{PARTSUPP(ps\_partkey, ps\_suppkey)} as one composite constraint. Each order header is stored once, removing the targeted partial dependency from the line relation. S2 satisfies BCNF, hence 3NF and 2NF, under the adopted business-key FD model. Within this scope, no independently justified nontrivial multivalued dependency with a non-superkey determinant motivated a distinct 4NF decomposition.
+S2 separates \(\mathrm{ORDERS}(O,H)\), keyed by \(O\), from \(\mathrm{LINEITEM}(O,L,D)\), keyed by \(OL\) (Fig.~\ref{fig:s2}). The line references its order by \(O\). The ordered columns \texttt{(l\_partkey, l\_suppkey)} reference \texttt{PARTSUPP(ps\_partkey, ps\_suppkey)} as one composite constraint. Each order header is stored once, removing the targeted partial dependency from the line relation. S2 satisfies BCNF, hence 3NF and 2NF, under the adopted business-key FD model. Fourth normal form also requires that determinants of nontrivial multivalued dependencies be superkeys \cite[Sec.~3]{fagin1977multivalued}. Within this scope, no independently justified nontrivial multivalued dependency with a non-superkey determinant motivated a distinct 4NF decomposition.
 
 \subsection{Information Equivalence and Integrity Conditions}
 For the wide relation, let \(R_1=\{O\}\cup H\) and \(R_2=\{O,L\}\cup D\). The intersection is \(\{O\}\). Since \(O\to H\), it determines \(R_1\), so the binary decomposition of the flattened line relation is lossless with respect to that dependency. The decomposed relations retain the targeted dependencies \(O\to H\) and \(OL\to D\) locally. Orders without lines are handled separately: S0 preserves them through empty arrays, S1 through residual headers, and S2 through \texttt{ORDERS}.
@@ -122,13 +152,13 @@ Throughput cycles & 20 at SF 0.01; one at SF 1\\
 \bottomrule
 \end{tabular}
 \end{table}
-DBGEN and QGEN supplied the data and query inputs \cite{tpch}. At SF 1 the reference schema was qualified using supplied answers and default parameters. Typed result equivalence was verified across each set of schema variants with matching scale-specific parameters. The experiment compares complete implemented representations and their query formulations, including their respective physical encodings and directly enforced constraints. Declared keys and schema-required supporting indexes were retained, with no workload-specific additions during measurement. Formal workloads used the accepted scale-specific parameter sets and schedules. Table~\ref{tab:configuration} summarizes the conditions.
+DBGEN and QGEN supplied the data and query inputs \cite{tpc2022tpch}. At SF 1 the reference schema was qualified using supplied answers and default parameters. Typed result equivalence was verified across each set of schema variants with matching scale-specific parameters. The experiment compares complete implemented representations and their query formulations, including their respective physical encodings and directly enforced constraints. Declared keys and schema-required supporting indexes were retained, with no workload-specific additions during measurement. Formal workloads used the accepted scale-specific parameter sets and schedules. Table~\ref{tab:configuration} summarizes the conditions.
 
-Combined physical allocation sums clustered/data and secondary-index allocations from InnoDB metadata. Internal free bytes are reported separately. Transition percentages divide the allocation difference by the starting design's allocation. Project figures use MiB ($2^{20}$ bytes); MB and GB denote $10^6$ and $10^9$ bytes. The raw storage tables retain exact bytes and the cited IMDb values retain their reported GB units.
+MySQL documents clustered and secondary indexes and the allocation fields in \texttt{INFORMATION\_SCHEMA.TABLES} \cite[Secs.~17.6.2.1 and 28.3.40]{oracle_mysql93}. Combined physical allocation sums clustered/data and secondary-index allocations from InnoDB metadata. Internal free bytes are reported separately. Transition percentages divide the allocation difference by the starting design's allocation. Project figures use MiB ($2^{20}$ bytes); MB and GB denote $10^6$ and $10^9$ bytes. The raw storage tables retain exact bytes and the cited IMDb values retain their reported GB units.
 
-For an order with \(l>0\) lines, S1 has \(l-1\) excess headers. An order preserved in the residual table contributes zero excess headers. We count eight non-key occurrences per excess header and sum their canonical encoded payload. Native JSON size and serialized UTF-8 size are recorded separately. Logical complexity uses unweighted SQL operation counts. Default physical plans retain access paths, estimated rows, costs and features.
+For an order with \(l>0\) lines, S1 has \(l-1\) excess headers. An order preserved in the residual table contributes zero excess headers. We count eight non-key occurrences per excess header and sum their canonical encoded payload. We distinguish native JSON size from serialized UTF-8 size. MySQL's \texttt{JSON\_TABLE} exposes array members as rows \cite[Secs.~13.5 and 14.17.6]{oracle_mysql93}. Logical complexity uses unweighted SQL operation counts. Default physical plans retain access paths, estimated rows, costs and features \cite[Sec.~10.8.2]{oracle_mysql93}. Declared keys use MySQL's table and foreign-key definitions \cite[Sec.~15.1.22]{oracle_mysql93}.
 
-The latency study used one warm-up and three measured attempts per query, design, and scale. Successful SELECT/fetch latency excludes validation and teardown; operation and Q15 lifecycle durations are retained separately. Matched latency divides the successful design median by the S2 median for the same scale and query. If no attempt succeeded, the median and dependent ratio are unavailable.
+The 900~s SELECT limit used MySQL's \texttt{max\_execution\_time} setting \cite[Sec.~7.1.8]{oracle_mysql93}. The latency study used one warm-up and three measured attempts per query, design, and scale. Successful SELECT/fetch latency excludes validation and teardown; operation and Q15 lifecycle durations are retained separately. Matched latency divides the successful design median by the S2 median for the same scale and query. If no attempt succeeded, the median and dependent ratio are unavailable.
 
 The throughput study used one persistent worker per run, a predefined complete workload, and naturally warmed cache conditions without dedicated throughput warm-up. Its makespan extends from release to verified terminal accounting and includes complete fetch, validation, lifecycle and scheduling work, and elapsed timeout time. Teardown and independent reconciliation are in a separate operational duration. Successful throughput divides correct completions by makespan. Offered-work rate divides offered operations by makespan. The earlier fixed-window feasibility run for SF 1 S0 admitted only eight distinct identities and completed six correctly inside measurement, motivating the complete-workload design. Those feasibility observations remain separate.
 
@@ -240,7 +270,11 @@ At SF 1, S1 and S2 are nondominated among the evaluated designs. S1 attained the
 Decomposing flattened line items removed targeted header repetition and lowered allocation at both tested scales. The storage ranking between nested and decomposed designs changed with scale. At SF 1 the flattened representation completed more correct analytical operations per second than the decomposed design. Together, these observations support evaluating storage, repeated facts, query structure, and complete-workload performance as separate design outcomes. Larger scales, concurrent workloads, and optimizer sensitivity remain future work.
 
 \begin{thebibliography}{00}
-\bibitem{taipalus} T. Taipalus, \emph{On the effects of logical database design on database size, query complexity, query performance, and energy consumption}, arXiv:2501.07449v1, Jan. 2025. [Online]. Available: \url{https://arxiv.org/abs/2501.07449v1}
-\bibitem{tpch} Transaction Processing Performance Council, \emph{TPC Benchmark H (Decision Support) Standard Specification}, rev. 3.0.1, Apr. 28, 2022. [Online]. Available: \url{https://www.tpc.org/tpc_documents_current_versions/pdf/tpc-h_v3.0.1.pdf}
+\bibitem{codd1970relational} E. F. Codd, ``A relational model of data for large shared data banks,'' \emph{Commun. ACM}, vol. 13, no. 6, pp. 377--387, 1970, doi: 10.1145/362384.362685.
+\bibitem{sanders2001denormalization} G. L. Sanders and S. Shin, ``Denormalization effects on performance of RDBMS,'' in \emph{Proc. 34th Hawaii Int. Conf. Syst. Sci.}, 2001, doi: 10.1109/HICSS.2001.926306.
+\bibitem{fagin1977multivalued} R. Fagin, ``Multivalued dependencies and a new normal form for relational databases,'' \emph{ACM Trans. Database Syst.}, vol. 2, no. 3, pp. 262--278, 1977, doi: 10.1145/320557.320571.
+\bibitem{taipalus2025logical} T. Taipalus, \emph{On the effects of logical database design on database size, query complexity, query performance, and energy consumption}, arXiv:2501.07449v1, Jan. 2025. [Online]. Available: \url{https://arxiv.org/abs/2501.07449v1}
+\bibitem{tpc2022tpch} Transaction Processing Performance Council, \emph{TPC Benchmark H (Decision Support) Standard Specification}, rev. 3.0.1, Apr. 28, 2022. [Online]. Available: \url{https://www.tpc.org/tpc_documents_current_versions/pdf/tpc-h_v3.0.1.pdf}
+\bibitem{oracle_mysql93} Oracle, \emph{MySQL 9.3 Reference Manual}, through release 9.3.0. Accessed: Dec. 10, 2026. [Online]. Available: \url{https://downloads.mysql.com/docs/refman-9.3-en.pdf}
 \end{thebibliography}
 \end{document}
