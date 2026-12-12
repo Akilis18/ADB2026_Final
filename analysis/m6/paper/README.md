@@ -12,6 +12,7 @@ inspection previews remain under ignored `build/m6b/`.
 $env:MPLCONFIGDIR = Join-Path (Get-Location) 'build/m6/mpl-cache'
 & .venv/Scripts/python.exe analysis/m6/render_schema_diagrams.py build/m6b/schema-figures
 New-Item -ItemType Directory -Force build/m6b/final-revision | Out-Null
+Copy-Item -LiteralPath "$env:WINDIR/Fonts/NotoSerifTC-VF.ttf" -Destination build/m6b/toolchain/
 & .\build\m6b\toolchain\tectonic.exe --keep-logs --outdir build/m6b/final-revision analysis/m6/paper/report.tex
 ```
 
